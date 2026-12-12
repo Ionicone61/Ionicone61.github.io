@@ -27,7 +27,7 @@ It's an old Chromebook with firmware that lets it run regular Linux: a 2-core Ce
 - **No Proxmox password on the laptop.** The right-hand gauges read Proxmox through the Homepage dashboard's API proxy, the same read-only path the dashboard uses.
 
 ## Bruce
-Bruce is a desktop assistant drawn from the same shapes as Hugo, ICE BOX's yeti, but in the dark cyan HUD style. He lives between the wallpaper and my windows.
+Bruce is a desktop assistant drawn from the same shapes as Hugo, ICE BOX's yeti, but in the dark cyan HUD style. He lives between the wallpaper and my windows. His code is open source: [Bruce, the desk yeti](../desk-yeti/).
 - **Click him** for a menu: terminal, files, task manager, a system check, the lab dashboard, Tailscale.
 - **Ask him anything** in his speech bubble: Claude answers, with web search allowed and nothing else.
 - **Alerts:** he only speaks up when a problem lasts (30 seconds of CPU above 90%, a service failing two checks in a row), and he offers the button that fixes it.
