@@ -169,7 +169,9 @@ def load(kind):
             if n.endswith(".md"):
                 x = read(os.path.join(d, n))
                 if private:
-                    x["kind"] = "Local only · " + x.get("kind", "")
+                    x["private"] = True
+                    if kind == "projects":
+                        x["kind"] = "Local only · " + x.get("kind", "")
                 items.append(x)
     return [x for x in items if str(x.get("draft", "")).lower() != "true"]
 
@@ -244,7 +246,7 @@ def project_card(p, root, big=False):
 def post_row(p, root):
     return f"""<a class="post" href="{root}journey/{p['slug']}/">
   <time datetime="{p['date']}">{fmt_date(p['date'])}</time>
-  <span class="ptitle">{html.escape(p['title'])}</span>
+  <span class="ptitle">{html.escape(p['title'])}{' <span class="chip paused">LOCAL ONLY</span>' if p.get('private') else ''}</span>
   <span class="psum">{html.escape(p.get('summary', ''))}</span></a>"""
 
 
@@ -360,7 +362,7 @@ def build():
         body = f"""<article class="doc">
 <p class="crumbs"><a href="../">Journey</a> /</p>
 <h1>{html.escape(p['title'])}</h1>
-<p class="meta"><time datetime="{p['date']}">{fmt_date(p['date'])}</time> · {p['minutes']} min read</p>
+<p class="meta"><time datetime="{p['date']}">{fmt_date(p['date'])}</time> · {p['minutes']} min read{' · <span class="chip paused">LOCAL ONLY</span>' if p.get('private') else ''}</p>
 <div class="prose">{p['body'].replace('src="img/', 'src="../../img/')}</div>{tags(p.get('tags', []))}{pn}</article>"""
         write(f"journey/{p['slug']}/index.html", page(p["title"], body, "../../", "journey/", p.get("summary", "")))
 
