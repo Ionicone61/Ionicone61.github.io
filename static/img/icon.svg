@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g fill="none" stroke-linecap="butt">
+<circle cx="32" cy="32" r="26" stroke="#00d8ff" stroke-opacity=".22" stroke-width="7" stroke-dasharray="3.4 1.14"/>
+<circle cx="32" cy="32" r="26" stroke="#00d8ff" stroke-width="7" stroke-dasharray="3.4 1.14" pathLength="72" transform="rotate(-90 32 32)" stroke-dashoffset="0" style="stroke-dasharray:3.4 1.14 3.4 1.14 3.4 1.14 3.4 1.14 3.4 1.14 3.4 1.14 3.4 1.14 3.4 1.14 3.4 1.14 3.4 1.14 3.4 50"/>
+<circle cx="32" cy="32" r="18" fill="#031a24" stroke="#8cf7ff" stroke-width="1.5"/></g>
+<text x="32" y="38.5" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-weight="700" font-size="16" fill="#fff">61</text></svg>

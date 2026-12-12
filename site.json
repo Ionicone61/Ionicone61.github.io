@@ -1,0 +1,50 @@
+{
+  "title": "Ionicone61's Lab",
+  "eyebrow": "hobbyist homelab \u00b7 learning out loud",
+  "tagline": "A hobbyist's homelab, built one project at a time with AI as my co-pilot. Everything I learn goes here, so it can help the next person.",
+  "author": "Ionicone61",
+  "footer": "a hobby lab, built for fun and shared to help",
+  "github": "https://github.com/Ionicone61",
+  "url": "https://ionicone61.github.io/",
+  "started": "2026-12-01",
+  "offgrid_milestones": [
+    {
+      "name": "Redundant local DNS (two Pi-holes + unbound)",
+      "done": true
+    },
+    {
+      "name": "Offline library (Kiwix)",
+      "done": true
+    },
+    {
+      "name": "ICE BOX household emergency screen",
+      "done": true
+    },
+    {
+      "name": "Firewall + managed switch with VLANs (OPNsense)",
+      "done": false
+    },
+    {
+      "name": "AM5 Proxmox host upgrade",
+      "done": false
+    },
+    {
+      "name": "SSD NAS replaces the old TrueNAS box",
+      "done": false
+    },
+    {
+      "name": "UPS + portable solar generator",
+      "done": false
+    },
+    {
+      "name": "Off-grid messaging (Meshtastic)",
+      "done": false
+    },
+    {
+      "name": "Local AI on the new GPU",
+      "done": false
+    }
+  ],
+  "youtube": "",
+  "youtube_note": "A YouTube channel is on the way: build videos and walkthroughs of these projects."
+}
