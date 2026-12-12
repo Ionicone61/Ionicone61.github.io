@@ -12,7 +12,7 @@ links: [Code on GitHub|https://github.com/Ionicone61/desk-yeti]
 
 Every Bruce has an alter ego. His is **Dark Night**. When I switch the laptop into **ops mode**, the whole desktop goes dark and turns a muted military red, with a Kali-style terminal prompt. Bruce walks into his cave, and Dark Night steps out: a raven suit, an owl-faced winged helm and a war hammer. Ask Bruce about him and he'll deny everything.
 
-![Everyday mode with Bruce, ops mode with Dark Night](img/desk-yeti-ops-mode.png)
+![Everyday mode with Bruce, ops mode with Dark Night](img/desk-yeti-ops-mode.jpg)
 
 ![Bruce's moods: happy, thinking, alert, asleep, giggling, worried and surprised](img/desk-yeti-moods.png)
 
@@ -26,9 +26,9 @@ Every Bruce has an alter ego. His is **Dark Night**. When I switch the laptop in
 - **Ask Bruce**: type a question into his bubble and Claude answers, searching the web if needed. It can't run commands or touch files.
 - **No voice**, in or out. On purpose.
 
-![Bruce stepping into his cave and the door closing behind him](img/desk-yeti-cave.png)
+![Bruce stepping into his cave and the door closing behind him](img/desk-yeti-cave.jpg)
 
-![An alert bubble: Plex is down, with an Open Homelab button](img/desk-yeti-alert.png)
+![An alert bubble: Plex is down, with an Open Homelab button](img/desk-yeti-alert.jpg)
 
 ## How it's built
 A small Python app with no extra dependencies: GTK 3 for the windows and Cairo for drawing. Bruce is vector drawing ported shape-for-shape from Hugo's SVG, so he stays crisp at any size. The homelab data comes from the same small fetcher that feeds my desktop gauges: it reads Proxmox through my Homepage dashboard, so no Proxmox passwords live on the laptop. Ask Bruce runs Claude Code in headless mode, with web search allowed and everything else switched off. While he's in his cave he doesn't draw anything at all, so he costs nothing.

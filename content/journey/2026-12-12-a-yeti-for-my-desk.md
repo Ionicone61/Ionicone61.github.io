@@ -19,7 +19,7 @@ Hugo is the ICE BOX yeti. The desktop one is **Bruce**, and like every Bruce he 
 - **Patience is a feature.** One CPU spike doesn't count. Thirty seconds of maxed CPU, or a service failing two checks in a row, does. If he's in the cave when that happens, he comes out on his own.
 - **Ask Bruce** runs Claude Code in the background with only web search allowed. The first real question was about Tailscale's latest version, and he found the answer with sources.
 
-![Bruce stepping into his cave and the door closing behind him](../../img/desk-yeti-cave.png)
+![Bruce stepping into his cave and the door closing behind him](../../img/desk-yeti-cave.jpg)
 
 ## Testing without breaking anything
 I didn't want to max out the CPU, or wait 20 minutes, just to see things happen. So the tests faked a problem inside Bruce only, and sent him to the cave on command. Same idea as the ICE BOX drill test: **test the thing you changed.**
