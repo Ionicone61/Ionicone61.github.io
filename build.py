@@ -178,6 +178,7 @@ def load(kind):
 
 # ---------------------------------------------------------------- templates
 NAV = [("Projects", "projects/"), ("Journey", "journey/"), ("AI prompting", "prompting/"), ("My homelab", "homelab/")]
+NAV_EXTRA = []  # optional sections, added only when their page exists (e.g. Linux help)
 
 
 def fmt_date(d):
@@ -185,7 +186,7 @@ def fmt_date(d):
 
 
 def page(title, body, root, active="", description="", wide=False):
-    nav_items = NAV + ([("Videos", SITE["youtube"])] if SITE.get("youtube") else [])
+    nav_items = NAV + NAV_EXTRA + ([("Videos", SITE["youtube"])] if SITE.get("youtube") else [])
     nav = "".join(f'<a href="{root}{href}"{" aria-current=page" if href.startswith(active) and active else ""}>{name}</a>'
                   for name, href in nav_items).replace(f'href="{root}http', 'rel="noopener" href="http')
     full = f"{title} · {SITE['title']}" if title != SITE["title"] else title
@@ -280,6 +281,7 @@ def build():
     if PRIVATE and os.path.isdir(os.path.join(PRIVATE, "img")):
         shutil.copytree(os.path.join(PRIVATE, "img"), os.path.join(OUT, "img"), dirs_exist_ok=True)
     pages = {p["slug"]: p for p in load("pages")}
+    NAV_EXTRA[:] = [("Linux help", "linux/")] if "linux" in pages else []
     projects = sorted(load("projects"), key=lambda p: (int(p.get("order", 99)), p["title"]))
     posts = sorted(load("journey"), key=lambda p: (p["date"], int(p.get("order", 0))), reverse=True)
 
@@ -378,7 +380,7 @@ def build():
             toc = '<nav class="toc" aria-label="On this page"><b>On this page</b>' + "".join(
                 f'<a href="#{i}">{html.escape(t)}</a>' for i, t in p["toc"]) + "</nav>"
         body = f"""<article class="doc{' withtoc' if toc else ''}">{toc}<div>
-<h1 class="pagetitle">{html.escape(p.get('title', slug))}</h1>{f'<p class="lede">{html.escape(p["summary"])}</p>' if p.get('summary') else ''}
+<h1 class="pagetitle">{html.escape(p.get('title', slug))}{' <span class="chip paused">LOCAL ONLY</span>' if p.get('private') else ''}</h1>{f'<p class="lede">{html.escape(p["summary"])}</p>' if p.get('summary') else ''}
 <div class="prose">{p['body'].replace('src="img/', 'src="../img/')}</div></div></article>"""
         write(f"{slug}/index.html", page(p.get("title", slug), body, "../", f"{slug}/", p.get("summary", "")))
 
