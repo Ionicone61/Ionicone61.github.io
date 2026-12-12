@@ -11,7 +11,7 @@ My lab lives at home, but I don't. This little laptop is how I keep an eye on it
 
 It's an old Chromebook with firmware that lets it run regular Linux: a 2-core Celeron, 4 GB of RAM and 32 GB of storage. Its board's codename is **Cyan**. I didn't plan that, but it fits.
 
-<figure class="shot"><img src="../../img/laptop-desktop.jpg" alt="Linux Mint desktop: cyan ring gauges for the laptop on the left and the homelab on the right, a glowing orb wallpaper in the middle, and Bruce the yeti in the corner saying 'You rang? I'm all ears. Well, horns.'" loading="lazy" width="1366" height="768"><figcaption>The everyday look. Private names and addresses are covered up.</figcaption></figure>
+*That's the real desktop, in its everyday look. Hostname, network address and Tailscale devices are pixelated.*
 
 ## What's on the screen
 - **An animated wallpaper.** Light pulses travel along the orb's cyan lines. They're pre-computed from the picture itself, so they follow the real lines, and the animation pauses whenever a window covers it.

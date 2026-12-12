@@ -17,7 +17,7 @@ I did all of this in a single day with Claude Code, one request at a time:
 5. **A cave.** Bruce roams the bottom of the screen. After 20 minutes unused, he walks into a cave door that shuts and fades. A cave-door button on the taskbar knocks, and out he comes.
 6. **Ops mode.** One button turns the whole desktop dark red: a Kali-style terminal, and Bruce's alter ego **Dark Night** (a raven suit, an owl-faced winged helm and a war hammer) on watch.
 
-<div class="shots"><figure><img src="../../img/laptop-cave.jpg" alt="Bruce stepping out of his cave" loading="lazy" width="160" height="160"><figcaption>Bruce answering the door</figcaption></figure><figure><img src="../../img/laptop-ops.jpg" alt="The desktop in ops mode, in muted red, with Dark Night on watch" loading="lazy" width="1366" height="768"><figcaption>Ops mode and Dark Night</figcaption></figure></div>
+<figure class="shot"><img src="../../img/laptop-ops.jpg" alt="The desktop in ops mode, in muted red, with Dark Night saying he's on watch" loading="lazy" width="1366" height="768"><figcaption>Ops mode: Dark Night on watch.</figcaption></figure>
 
 ## Then the hard part: keeping it fast
 A small machine shows every mistake. Two things surprised me:
