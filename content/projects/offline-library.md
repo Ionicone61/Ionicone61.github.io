@@ -3,7 +3,7 @@ title: Offline library
 kind: Knowledge
 status: active
 order: 6
-image: img/library.svg
+image: img/icebox-library.jpg
 summary: Wikipedia, medical references, repair guides, water and food prep, all stored locally with Kiwix and searchable with no internet.
 tags: [Kiwix, ZIM, offline-first, preparedness]
 ---
@@ -15,6 +15,8 @@ If the internet disappears, the knowledge shouldn't. I run **Kiwix**, which serv
 - **Fix it:** iFixit repair guides, DIY and mechanics Q&A
 - **Shelter & disasters:** post-disaster guides, winter prep, self-reliance
 - **Everything else:** Wikipedia, Wikibooks, Wikivoyage, science simulations
+
+<figure class="shot"><img src="../../img/kiwix-library.jpg" alt="The Kiwix library page listing books: Wikipedia, Military Medicine, Wikivoyage, Wikibooks, Project Gutenberg and more" loading="lazy" width="1366" height="640"><figcaption>The raw Kiwix library: 36 books, all served from my own server. ICE BOX (the picture at the top) sorts them into simple shelves.</figcaption></figure>
 
 In [ICE BOX](../ice-box/) these are sorted into shelves with search that only covers each shelf's books, so "burn" finds first-aid pages, not chemistry.
 

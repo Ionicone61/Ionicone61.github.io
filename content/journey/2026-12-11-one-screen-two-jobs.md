@@ -16,7 +16,7 @@ So the screen now has two modes:
 - **When ICE mode starts, the screen switches to ICE BOX on its own**, and the toggle disappears so nobody can switch away by accident during an emergency. When things are back to normal, it goes back to the monitor.
 - If someone opens ICE BOX and walks away, the screen drifts back to the monitor after 10 idle minutes.
 
-![The ICE BOX desktop](img/icebox-desktop.png)
+<figure class="shot"><img src="../../img/lab-wall-panel.jpg" alt="The wall screen showing the system monitor panel with gauges and service tiles, and a small ICE BOX button in the header" loading="lazy" width="1600" height="960"><figcaption>The wall screen today: my monitor panel, with the ❄ ICE BOX button up top. Addresses are swapped for role names.</figcaption></figure>
 
 ## How it works (the short version)
 The screen opens a small "shell" page that holds both views. The monitor panel sits in one frame and ICE BOX in the other. Every few seconds the shell asks ICE BOX "are we in ICE mode?", and if the answer is yes, ICE BOX comes to the front. It doesn't change either app. It just decides which one you're looking at.

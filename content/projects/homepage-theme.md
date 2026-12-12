@@ -3,7 +3,7 @@ title: Homepage dashboard, HUD edition
 kind: Dashboard
 status: active
 order: 5
-image: img/dashboard.svg
+image: img/homepage-dashboard.jpg
 summary: The Homepage dashboard restyled to match the desktop gauges, with segmented SVG rings, glass panels, cyan digital rain and Home Assistant cards.
 tags: [Homepage, CSS, JavaScript, Home Assistant]
 ---

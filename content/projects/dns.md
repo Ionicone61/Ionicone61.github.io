@@ -15,6 +15,19 @@ DNS is the thing everyone notices when it breaks. I wanted ad blocking that neve
 - **Sync:** **nebula-sync** copies blocklists, allow lists, groups, clients and local DNS records from the primary to the backup every hour.
 - **Monitoring:** Uptime Kuma checks both Pi-holes and alerts me if either stops answering.
 
+<figure class="shot"><img src="../../img/pihole-card.jpg" alt="Pi-hole stats card: 75,695 queries, 33,201 blocked (44%), 301,398 domains on the blocklists" loading="lazy" width="794" height="200"><figcaption>The Pi-hole card on my dashboard. Almost half of all lookups in the house get blocked.</figcaption></figure>
+
+Here's what blocking looks like from any device on the network: ad domains answer `0.0.0.0` (nowhere), and normal sites resolve as usual.
+
+```
+$ dig doubleclick.net +short
+0.0.0.0
+$ dig ads.youtube.com +short
+0.0.0.0
+$ dig wikipedia.org +short
+208.80.153.224
+```
+
 ## Gotchas I hit
 - Pi-hole v6 settings set by environment variables are *locked* in the web UI. That's handy for upstream DNS, confusing if you forget.
 - Give unbound a **fixed IP** on the Docker network, or Pi-hole's upstream setting breaks on restart.

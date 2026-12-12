@@ -14,6 +14,8 @@ A homelab is never "done". Mine has already been through a few shapes, and the n
 <div class="iter"><div class="v">v3<small class="chip planned">PLANNED</small></div><div><h3>Off-grid ready</h3><ul><li>UPS and a portable solar generator, with ICE BOX showing battery hours left and what to shut down.</li><li>Meshtastic radios for messaging when phones are down.</li><li>Two wall screens: a <b>home panel</b> where ICE BOX lives full-time, and a <b>system monitor</b> panel just for me. Today one screen does both, with a toggle.</li><li>Local AI running on a new GPU, answering questions from the offline library.</li></ul></div></div>
 </div>
 
+<figure class="shot"><img src="../img/lab-wall-panel.jpg" alt="Wall screen monitor panel: Proxmox host, Docker VM and Pi gauges, plus health tiles for each service" loading="lazy" width="1600" height="960"><figcaption>The little wall screen by the Pi: the whole lab at a glance. Addresses are swapped for role names.</figcaption></figure>
+
 ## What runs where
 
 | Box | Role | What runs on it |
