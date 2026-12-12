@@ -29,3 +29,5 @@ Want the same idea? You don't need my exact setup: pick 4 to 6 numbers you actua
 - Windows taller than the screen get resized by the window manager, so the gauge layout has to fit the screen height.
 
 This look became the theme for everything else: the [dashboard](../homepage-theme/), ICE BOX, and this site.
+
+A lighter version, with a lab panel, Tailscale and a resident yeti, runs on my [away-from-home control center](../control-laptop/).
