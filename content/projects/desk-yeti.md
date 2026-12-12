@@ -16,6 +16,8 @@ Every Bruce has an alter ego. His is **Dark Night**. When I switch the laptop in
 
 **Now on KDE too.** Since [v0.2.0](https://github.com/Ionicone61/desk-yeti/releases/tag/v0.2.0), ops mode switches a KDE Plasma desktop as well as XFCE: the accent colour, the wallpaper (even a video wallpaper), Konsole and the prompt, all put back exactly when you switch out. And it doesn't have to be red: pick any ops colour and Dark Night follows it. On my main KDE laptop, ops mode is a **green dev-ops HUD**: green video wallpaper, green gauges, green Dark Night.
 
+**Your alter ego, your way.** Since [v0.3.0](https://github.com/Ionicone61/desk-yeti/releases/tag/v0.3.0), you choose what the alter ego does in ops mode: a security watchdog (the default), a dev ops partner, a sysadmin, a research partner, a focus guardian, or your own description. You can rename him too. v0.3.0 also fixes the Ask box on KDE ([the story and the fix](../../journey/bruce-wouldnt-listen/)).
+
 ![Bruce's moods: happy, thinking, alert, asleep, giggling, worried and surprised](img/desk-yeti-moods.png)
 
 ## What he does
