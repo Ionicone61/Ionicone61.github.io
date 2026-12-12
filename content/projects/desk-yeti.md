@@ -5,7 +5,7 @@ status: live
 order: 12
 image: img/desk-yeti-moods.png
 summary: Hugo's dark little brother lives on my laptop's desktop, watches the machine and the lab, and retreats to his cave when I don't need him.
-tags: [Python, GTK, Cairo, Claude Code, Tailscale, open source]
+tags: [Python, GTK, Cairo, KDE Plasma, XFCE, Claude Code, Tailscale, open source]
 links: [Code on GitHub|https://github.com/Ionicone61/desk-yeti]
 ---
 [Hugo](../ice-box/) walks my household through emergencies on the ICE BOX screen. My laptop is a different job: it's my **homelab control center when I'm away from home**, so I wanted a helper for **me**. Meet **Bruce**, Hugo's sibling, drawn from the same shapes but in the dark cyan HUD style the rest of my desktop uses.
@@ -13,6 +13,8 @@ links: [Code on GitHub|https://github.com/Ionicone61/desk-yeti]
 Every Bruce has an alter ego. His is **Dark Night**. When I switch the laptop into **ops mode**, the whole desktop goes dark and turns a muted military red, with a Kali-style terminal prompt. Bruce walks into his cave, and Dark Night steps out: a raven suit, an owl-faced winged helm and a war hammer. Ask Bruce about him and he'll deny everything.
 
 ![Everyday mode with Bruce, ops mode with Dark Night](img/desk-yeti-ops-mode.jpg)
+
+**Now on KDE too.** Since [v0.2.0](https://github.com/Ionicone61/desk-yeti/releases/tag/v0.2.0), ops mode switches a KDE Plasma desktop as well as XFCE: the accent colour, the wallpaper (even a video wallpaper), Konsole and the prompt, all put back exactly when you switch out. And it doesn't have to be red: pick any ops colour and Dark Night follows it. On my main KDE laptop, ops mode is a **green dev-ops HUD**: green video wallpaper, green gauges, green Dark Night.
 
 ![Bruce's moods: happy, thinking, alert, asleep, giggling, worried and surprised](img/desk-yeti-moods.png)
 
