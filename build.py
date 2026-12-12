@@ -386,7 +386,7 @@ def build():
 
     # 404 + feed
     write("404.html", page("Lost in the snow", '<section class="doc"><h1 class="pagetitle">404: lost in the snow</h1>'
-                       '<p class="lede">That page isn\'t here. Frosty checked twice.</p><p><a class="btn" href="/">Home</a></p></section>', "/"))
+                       '<p class="lede">That page isn\'t here. Hugo checked twice.</p><p><a class="btn" href="/">Home</a></p></section>', "/"))
     base = SITE["url"].rstrip("/") + "/"
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     entries = "".join(f"""<entry><title>{html.escape(p['title'])}</title><link href="{base}journey/{p['slug']}/"/>

@@ -64,6 +64,6 @@ The part I'm most excited about is an **AI-prompting curriculum**, so students c
 
 ## Why it matters to the rest of the lab
 Chasing Jawalle got me comfortable with Raspberry Pis and Linux, and with [working alongside AI](../../prompting/) on something bigger than one question at a time. Wanting a solid home setup to build on is what turned into the homelab. ## Jawalle's brain is on loan to the lab
-Here's a fun twist: Jawalle's **Raspberry Pi 4 and touchscreen face** are the same Pi and screen that run my lab right now. They're the primary DNS server, and the kitchen screen where [ICE BOX](../ice-box/) and Frosty live. That's why the Pi is still named *jawalle*.
+Here's a fun twist: Jawalle's **Raspberry Pi 4 and touchscreen face** are the same Pi and screen that run my lab right now. They're the primary DNS server, and the kitchen screen where [ICE BOX](../ice-box/) and Hugo live. That's why the Pi is still named *jawalle*.
 
 The plan is to give them back. After the other lab hardware upgrades, a **Raspberry Pi 5** takes over the lab duties, and the Pi 4 and its face go home to the robot.

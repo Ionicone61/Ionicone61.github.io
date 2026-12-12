@@ -34,7 +34,7 @@ I've seen a project with a throwback style, including a Clippy-like character to
 walk a user through. Something along those lines is an idea as well.
 ```
 
-"Mainly Windows" is why ICE BOX looks like a 90s desktop. "A Clippy-like character" is why Frosty the yeti exists. Details you think are throwaway often end up driving the design.
+"Mainly Windows" is why ICE BOX looks like a 90s desktop. "A Clippy-like character" is why Hugo the yeti exists. Details you think are throwaway often end up driving the design.
 
 ## 3. Give references and credit them
 Point at things you like. Mine was **SquachWatch** by TalkingSasquach, with its retro look and helper character. Then make sure the final project credits them properly. It's the right thing to do, and the community notices.
