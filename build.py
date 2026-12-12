@@ -11,12 +11,17 @@ No dependencies (Python 3.9+ standard library only). Content:
     content/journey/*.md     journey log posts (front matter needs a date)
 Front matter is a block of `key: value` lines between --- lines at the top of a file.
 Set `draft: true` to keep a file out of the build.
+Set LAB_PRIVATE=/some/dir to also include private, not-yet-public content from that folder
+(same layout: projects/, journey/, img/). Those pages are marked "Local only".
 """
 import html, json, os, re, shutil, sys
 from datetime import date, datetime, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CONTENT, STATIC, OUT = (os.path.join(HERE, d) for d in ("content", "static", "site"))
+# Optional private content (same layout as content/, plus img/) that lives OUTSIDE this repo.
+# Only builds that set LAB_PRIVATE include it (local preview, LAN copy); the public GitHub build never does.
+PRIVATE = os.path.expanduser(os.environ.get("LAB_PRIVATE", ""))
 SITE = json.load(open(os.path.join(HERE, "site.json")))
 
 
@@ -157,8 +162,15 @@ def read(path):
 
 
 def load(kind):
-    d = os.path.join(CONTENT, kind)
-    items = [read(os.path.join(d, n)) for n in sorted(os.listdir(d)) if n.endswith(".md")] if os.path.isdir(d) else []
+    items = []
+    for base, private in ((CONTENT, False), (PRIVATE, True)):
+        d = os.path.join(base, kind) if base else ""
+        for n in (sorted(os.listdir(d)) if d and os.path.isdir(d) else []):
+            if n.endswith(".md"):
+                x = read(os.path.join(d, n))
+                if private:
+                    x["kind"] = "Local only · " + x.get("kind", "")
+                items.append(x)
     return [x for x in items if str(x.get("draft", "")).lower() != "true"]
 
 
@@ -263,6 +275,8 @@ def write(rel, text):
 def build():
     shutil.rmtree(OUT, ignore_errors=True)
     shutil.copytree(STATIC, OUT)
+    if PRIVATE and os.path.isdir(os.path.join(PRIVATE, "img")):
+        shutil.copytree(os.path.join(PRIVATE, "img"), os.path.join(OUT, "img"), dirs_exist_ok=True)
     pages = {p["slug"]: p for p in load("pages")}
     projects = sorted(load("projects"), key=lambda p: (int(p.get("order", 99)), p["title"]))
     posts = sorted(load("journey"), key=lambda p: (p["date"], int(p.get("order", 0))), reverse=True)
