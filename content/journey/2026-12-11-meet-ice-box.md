@@ -12,7 +12,7 @@ One prompt: who it's for, why, and a name. ([The full prompt is on the AI prompt
 
 Those answers became the design:
 - **A frozen 90s desktop**, because almost everyone already knows how to use one.
-- **Frosty the yeti**, a helper who explains things in plain words. The inspiration was SquachWatch by TalkingSasquach.
+- **Frosty the yeti**, a helper who explains things in plain words. The inspiration was [SquachWatch](https://github.com/skizzophrenic/SquachWatch-CYD) by TalkingSasquach.
 - **ICE mode**: when the internet drops, the whole screen reorganizes around "what do I do now?"
 
 ![Frosty walking through the internet guide](img/icebox-guide.png)

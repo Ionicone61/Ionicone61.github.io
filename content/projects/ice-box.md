@@ -31,7 +31,20 @@ One Python file with no dependencies, a static front end with no build step, and
 
 ## What I learned
 - Design for the **least technical person** under **the most stress**.
-- A friendly character makes technical things approachable. Huge thanks to **TalkingSasquach** and SquachWatch for that idea.
+- A friendly character makes technical things approachable. Huge thanks to **TalkingSasquach** and [SquachWatch](https://github.com/skizzophrenic/SquachWatch-CYD) for that idea.
 - Drills matter. The first real test was my partner getting the practice alert on her phone.
+
+## Sources and inspiration
+> [!NOTE]
+> **The main inspiration: [SquachWatch-CYD](https://github.com/skizzophrenic/SquachWatch-CYD) by TalkingSasquach ([@skizzophrenic](https://github.com/skizzophrenic)).** Its throwback look and friendly, Clippy-style character who walks you through what's happening are where Frosty and the retro desktop came from. If you have a Cheap Yellow Display or a LilyGo T-Watch, go try it and give it a star. Thank you, TalkingSasquach!
+
+Other projects that shaped it:
+- **[Project N.O.M.A.D.](https://github.com/Crosstalk-Solutions/project-nomad)** by Crosstalk Solutions: an offline-first home server (offline Wikipedia, maps, local AI). ICE BOX aims to be the household-facing companion to that kind of setup.
+- **[Cairn](https://github.com/dbeley/cairn)** by dbeley: a declarative take on the same offline-server idea. It helped me see the gap ICE BOX fills: a page of links isn't guidance.
+- The **Office Assistant** from late-90s desktops, for proving that a helper in a speech bubble is understood instantly. Frosty tries to only speak when it matters.
+
+Built on, or works with: [Home Assistant](https://www.home-assistant.io), [Uptime Kuma](https://github.com/louislam/uptime-kuma), [Kiwix](https://kiwix.org), [Jellyfin](https://jellyfin.org), [ntfy](https://ntfy.sh) and [Meshtastic](https://meshtastic.org).
+
+ICE BOX is open source: [the code on GitHub](https://github.com/Ionicone61/ice-box) · [live demo](https://ionicone61.github.io/ice-box/).
 
 The build story is in the [journey log](../../journey/meet-ice-box/).
