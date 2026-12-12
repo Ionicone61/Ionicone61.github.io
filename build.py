@@ -236,8 +236,17 @@ def tags(t, cls="tags"):
     return f'<ul class="{cls}">' + "".join(f"<li>{html.escape(x)}</li>" for x in t) + "</ul>" if t else ""
 
 
+def media(src, attrs=""):
+    """<img>, or a looping muted <video> for .mp4 (poster: same name, .jpg) - a fraction of a GIF's weight."""
+    if src.endswith(".mp4"):
+        poster = src[:-4] + ".jpg"
+        return (f'<video{attrs} src="{src}" poster="{poster}" autoplay muted loop playsinline '
+                f'preload="metadata" aria-hidden="true"></video>')
+    return f'<img{attrs} src="{src}" alt="" loading="lazy">'
+
+
 def project_card(p, root, big=False):
-    img = f'<img src="{root}{p["image"]}" alt="" loading="lazy">' if p.get("image") else ""
+    img = media(f'{root}{p["image"]}') if p.get("image") else ""
     return f"""<a class="card project{' big' if big else ''}" href="{root}projects/{p['slug']}/">
   <div class="thumb">{img}</div>
   <div class="cbody"><div class="row">{status_chip(p.get('status'))}<span class="kicker">{html.escape(p.get('kind', ''))}</span></div>
@@ -338,7 +347,7 @@ def build():
     for p in projects:
         links = "".join(f'<a class="btn{" ghost" if n else ""}" href="{u}" rel="noopener">{html.escape(t)}</a>'
                         for n, (t, u) in enumerate(x.split("|", 1) for x in p.get("links", []) if "|" in x))
-        hero = f'<img class="phero" src="../../{p["image"]}" alt="">' if p.get("image") else ""
+        hero = media(f'../../{p["image"]}', ' class="phero"') if p.get("image") else ""
         body = f"""<article class="doc">
 <p class="crumbs"><a href="../">Projects</a> /</p>
 <div class="row">{status_chip(p.get('status'))}<span class="kicker">{html.escape(p.get('kind', ''))}</span></div>

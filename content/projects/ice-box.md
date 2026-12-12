@@ -4,7 +4,7 @@ kind: Household emergency screen
 status: live
 featured: true
 order: 1
-image: img/icebox-demo.gif
+image: img/icebox-demo.mp4
 summary: An "In Case of Emergency" front end for the people who didn't build the homelab, with Hugo the yeti walking them through what to do.
 tags: [Home Assistant, Python, offline-first, Raspberry Pi, open source]
 links: [Try the live demo|https://ionicone61.github.io/ice-box/, Code on GitHub|https://github.com/Ionicone61/ice-box]
