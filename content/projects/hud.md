@@ -3,11 +3,20 @@ title: Cyan HUD desktop
 kind: Desktop customization
 status: active
 order: 4
-image: img/hud.svg
+image: img/desktop-hud.jpg
 summary: Conky ring gauges for my Proxmox host and desktop, drawn in Lua and Cairo, over a looping circuit-board video wallpaper.
 tags: [Conky, Lua, Cairo, KDE Plasma, Wayland]
 ---
 My desktop shows the health of the lab at a glance: segmented cyan rings for CPU, memory, disks and network, on both my own machine and the Proxmox host.
+
+*That's the real desktop on my laptop. Hostname, network name and IPs are swapped for placeholders.*
+
+## A closer look
+The **left side** is this laptop: CPU, temperature, memory and SSD rings, with a few plain text lines underneath. The **right side** is the lab: a clock, system load and Wi-Fi link quality, then the Proxmox host's status line, network traffic, and the busiest processes.
+
+<div class="shots"><figure><img src="../../img/desktop-hud-left.jpg" alt="Left column: four cyan ring gauges for CPU, temperature, memory and SSD" loading="lazy" width="300" height="708"><figcaption>Left: this machine</figcaption></figure><figure><img src="../../img/desktop-hud-right.jpg" alt="Right column: clock, load and network gauges, Proxmox status, traffic graphs and top processes" loading="lazy" width="356" height="630"><figcaption>Right: clock, network and the lab</figcaption></figure></div>
+
+Want the same idea? You don't need my exact setup: pick 4 to 6 numbers you actually glance at, give them one color, and put the rest of the screen's attention on a calm wallpaper.
 
 ## How it works
 - Two **Conky** instances, left and right, started by a user service.
