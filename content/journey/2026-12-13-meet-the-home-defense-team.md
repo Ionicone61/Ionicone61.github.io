@@ -2,15 +2,17 @@
 title: Meet the home defense team
 date: 2026-12-13
 order: 20
-summary: Gordon, Alfred and Chi are the machines, Bruce, Dark Night and Hugo are the yetis, and a few quiet watchers complete the team that keeps an eye on the lab. Plus a new animated city wallpaper and where this is all heading.
+summary: Chi, Gordon, Alfred, Dark-Library and Bane are the machines, Bruce, Dark Night and Hugo are the yetis, and a few quiet watchers complete the team that keeps an eye on the lab. Plus a new animated city wallpaper and where this is all heading.
 tags: [desk yeti, ice box, theming, fun, roadmap]
 ---
 Somewhere along the way the lab stopped being "a server and some laptops" and became a team, with names, jobs and a bit of personality. I'm enjoying the playful side of this as much as the technical side, and I want this site to show both.
 
 ## The machines
 - **Chi** (**C**entral **H**ome **I**ntelligence) is the Proxmox box, the heart of the lab. DNS, Home Assistant, Docker, backups and the media server all run there.
-- **Gordon** is my main laptop. In normal mode he's my daily driver, and one click puts him in [ops mode](../two-modes-one-laptop/) as a workbench for security study.
+- **Gordon** ("the Commish") is my main laptop. In normal mode he's my daily driver, and one click puts him in [ops mode](../two-modes-one-laptop/) as a workbench for security study.
 - **Alfred** is the old Chromebook that became my [control center away from home](../control-center-in-a-chromebook/). Every butler should be small, quiet and always on.
+- **Dark-Library** is the NAS. It keeps the media, the [offline library](../../projects/offline-library/) and every backup.
+- **Bane** is the Raspberry Pi 4, named because it has been a pain. It runs the main DNS server ([Pi-hole with unbound](../../projects/dns/)) and the ICE BOX screen.
 
 ## The yetis
 - **[Hugo](../../projects/ice-box/)** looks after the household. When the internet or the power goes out, he walks everyone through what to do on the ICE BOX screen.
