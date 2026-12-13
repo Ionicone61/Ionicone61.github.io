@@ -12,6 +12,8 @@ links: [Code on GitHub|https://github.com/Ionicone61/desk-yeti], [Ideas and ques
 
 > **A work in progress.** Bruce grows one release at a time, and the direction is shaped by the people using him. He's now aimed at people **learning Linux**: see [Bruce, built in the open](../../journey/bruce-in-the-open/) for where he is, where he might go, and the research behind it. Ideas welcome in [Discussions](https://github.com/Ionicone61/desk-yeti/discussions).
 
+**Latest (on main, not yet released):** Bruce runs to his cave when the desktop mode changes, so his suit swap takes seconds, not minutes. It also fixes a v0.4.0 bug where saving Settings slowed him to a crawl ([how that was found](../../journey/the-disk-that-failed-its-first-check/#also-this-weekend)).
+
 **Easy for beginners (v0.4.0).** A **Settings window** replaces config-file editing, and **Ask Bruce can run on a free AI on your own computer** ([Ollama](https://ollama.com) or another local server), so nobody needs a paid plan. Claude Code is still an option; my own Bruce uses it.
 
 Every Bruce has an alter ego. His is **Dark Night**. When you switch into **ops mode**, the desktop changes look (muted military red by default, with a Kali-style terminal prompt). Bruce walks into his cave, and Dark Night steps out: a raven suit, an owl-faced winged helm and a war hammer. Ask Bruce about him and he'll deny everything.
