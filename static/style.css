@@ -236,3 +236,10 @@ figure.shot figcaption, .shots figcaption { font: 12px var(--mono); color: var(-
 .shots { display: flex; gap: 14px; justify-content: center; align-items: flex-start; flex-wrap: wrap; margin: 20px 0; }
 .shots figure { margin: 0; flex: 1 1 220px; max-width: 340px; }
 .shots img { width: 100%; height: auto; margin: 0; }
+
+/* Comic pages: full width of the text column, a click opens the full-size page */
+.comic { margin: 18px 0 26px; }
+.comic img { width: 100%; height: auto; display: block; border-radius: 10px; border: 1px solid var(--line);
+  box-shadow: 0 0 24px rgba(0, 216, 255, .12); }
+.comic a:hover img { border-color: var(--line-strong); }
+.comic figcaption { margin-top: 8px; color: var(--muted); font-size: 14px; text-align: center; }
