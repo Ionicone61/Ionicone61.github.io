@@ -290,7 +290,7 @@ def build():
     if PRIVATE and os.path.isdir(os.path.join(PRIVATE, "img")):
         shutil.copytree(os.path.join(PRIVATE, "img"), os.path.join(OUT, "img"), dirs_exist_ok=True)
     pages = {p["slug"]: p for p in load("pages")}
-    NAV_EXTRA[:] = [("Linux help", "linux/")] if "linux" in pages else []
+    NAV_EXTRA[:] = ([("Linux help", "linux/")] if "linux" in pages else []) + ([("Comic", "comic/")] if "comic" in pages else [])
     projects = sorted(load("projects"), key=lambda p: (int(p.get("order", 99)), p["title"]))
     posts = sorted(load("journey"), key=lambda p: (p["date"], int(p.get("order", 0))), reverse=True)
 
