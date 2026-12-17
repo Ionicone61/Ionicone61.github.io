@@ -1,7 +1,7 @@
 ---
 title: More power, less noise: a GPU for Chi and a new cooler for Dark-Library
 date: 2026-12-17
-summary: Chi got a real graphics card and a better power supply, and Dark-Library got a new cooler after its fan died. Both boxes were torn down and cleaned, and the lab is quieter with more power. Local AI now runs on a GPU.
+summary: Chi got a real graphics card and a better power supply, and Dark-Library got a new cooler after its fan died. Both boxes were torn down and cleaned, and the lab is quieter with more power. Local AI now runs on the GPU, and I put it to the test.
 tags: [hardware, homelab, proxmox, nas, local ai]
 ---
 This one is pure hardware, the part of the lab I'm most at home with. Two of the [home defense team](../meet-the-home-defense-team/) got upgrades this week, and both came out quieter and cooler than they went in.
@@ -21,6 +21,25 @@ One thing to keep an eye on: the card has two power plugs, and both run off a si
 
 ## Why a GPU in a server?
 Local AI. The [off-grid plan](../../projects/offgrid/) has always included an assistant that runs at home with no cloud at all. With the new card, Chi now runs **Llama 3.1 8B on the GPU** through Ollama, with Open WebUI as a chat page on the home network. It uses Vulkan, so the AMD card works without any special drivers.
+
+### Putting it to the test
+I had Claude run a few test questions (one was "how do I keep a home warm during a winter power outage?") and watch the card while it answered:
+
+| What | Result |
+|---|---|
+| Where the model runs | 100% on the GPU |
+| Writing speed | about 57 tokens a second, so a 700-word answer takes about 15 seconds |
+| Reading the question | about 258 tokens a second |
+| GPU busy | 91–98% while answering |
+| Power draw | about 140 W working, 8 W idle |
+| Hottest point on the chip | 61 °C at peak (its limit is 110 °C), back to the low 40s right after |
+
+So the worry about the shared power cable can relax a little: at about 145 W the card is well within what the 500 W supply can give. These were short bursts, so I'll keep watching it under longer use.
+
+The test also turned up one real problem: the **first** question took about a minute and a half. Ollama unloads the model after five minutes of quiet, and loading it again from Chi's old hard drive is slow. The fix cost nothing: Ollama now keeps the model in the card's memory all the time, and loads it by itself when the container starts. Keeping it loaded uses no extra power at idle. Now the first answer starts in a quarter of a second.
+
+> [!TIP]
+> If your local AI is slow only on the first question, it's probably loading the model from disk. Check whether it's unloading the model between questions before you buy a faster drive.
 
 That's the first half of the milestone. The second half, answering questions from the [offline library](../../projects/offline-library/), is next.
 
