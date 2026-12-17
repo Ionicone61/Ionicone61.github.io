@@ -41,7 +41,7 @@ The test also turned up one real problem: the **first** question took about a mi
 > [!TIP]
 > If your local AI is slow only on the first question, it's probably loading the model from disk. Check whether it's unloading the model between questions before you buy a faster drive.
 
-That's the first half of the milestone. The second half, answering questions from the [offline library](../../projects/offline-library/), is next.
+That ticks off the **Local AI on the new GPU** milestone on my [homelab roadmap](../../homelab/). Next is teaching it to answer from the [offline library](../../projects/offline-library/).
 
 It also means the GPU arrived ahead of schedule. In the [Lab v2 plan](../../projects/lab-v2/) a GPU was something for the new host "later". It turns out the old Ryzen box can carry one just fine for now.
 

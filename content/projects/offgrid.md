@@ -15,6 +15,6 @@ Every project on this site is a step toward one goal: **a homelab that keeps wor
 - **Knowledge:** the [offline library](../offline-library/), already running.
 - **Comms:** [Meshtastic](../meshtastic/) for messages without cell service.
 - **People:** [ICE BOX](../ice-box/), so the household can use all of it without me.
-- **Local AI:** once a new GPU arrives, an assistant that answers from the offline library with no cloud at all.
+- **Local AI:** running on Chi's new GPU since December 2026 ([how it went](../../journey/more-power-less-noise/)). Next: an assistant that answers from the offline library with no cloud at all.
 
 Progress is tracked on the [My homelab](../../homelab/#the-off-grid-goal) page.
