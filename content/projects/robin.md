@@ -3,7 +3,7 @@ title: Robin, the pocket emergency helper
 kind: Phone app + off-grid radio
 status: building
 order: 9
-image: img/mesh.svg
+image: img/robin.png
 summary: ICE BOX for your pocket. A friendly helper on the phone for when something goes wrong away from home, and it talks to Meshtastic radios so it still works with no cell service.
 tags: [Meshtastic, LoRa, offline-first, emergency, web app, work in progress]
 ---
