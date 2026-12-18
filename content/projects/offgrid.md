@@ -2,7 +2,7 @@
 title: The off-grid homelab
 kind: The big goal
 status: goal
-order: 9
+order: 10
 image: img/offgrid.svg
 summary: The end goal of the whole journey, a homelab that keeps the house informed, connected and useful with no grid and no internet.
 tags: [solar, UPS, local AI, roadmap]

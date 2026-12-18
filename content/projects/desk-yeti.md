@@ -2,7 +2,7 @@
 title: Bruce, the desk yeti
 kind: Desktop assistant
 status: building
-order: 12
+order: 13
 image: img/desk-yeti-moods.png
 summary: Hugo's dark little brother lives on the Linux desktop, watches the machine and the lab, and helps people learn Linux. A work in progress, built in the open.
 tags: [Python, GTK, Cairo, KDE Plasma, XFCE, Ollama, Claude Code, open source]

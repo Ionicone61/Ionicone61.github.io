@@ -2,7 +2,7 @@
 title: The away-from-home control center
 kind: Laptop
 status: live
-order: 11
+order: 12
 image: img/laptop-desktop.jpg
 summary: An old Chromebook (board codename, honestly, "Cyan") running Linux Mint, set up to watch and run the whole lab from anywhere, with a yeti on the desktop.
 tags: [Linux Mint, XFCE, Conky, Tailscale, Chromebook, Python]

@@ -2,7 +2,7 @@
 title: Jawalle, the desktop AI robot
 kind: Where it all started
 status: paused
-order: 10
+order: 11
 image: img/robot.svg
 summary: A 3D-printed AI assistant robot on tracks, too big for a typical desk bot and not stuck on a desk. Mark 1 parts are in hand, and the long-term plan is a STEM kit for schools.
 tags: [robotics, AI, Raspberry Pi, 3D printing, STEM, work in progress]
