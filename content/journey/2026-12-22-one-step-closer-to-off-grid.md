@@ -9,7 +9,7 @@ The [big goal](../../projects/offgrid/) has always been a lab that still helps w
 ## Messages without a cell tower
 [Robin](../../projects/robin/), my pocket emergency helper, is now installed on two phones, each paired with its own small Meshtastic radio. Check-ins, chat and SOS go from phone to phone with no cell service and no internet.
 
-Robin is also **open source** now. It's a work in progress, and it doesn't replace 911. If you have a pair of radios, I'd love to hear how it does: [the code](https://github.com/Ionicone61/robin-pocket) and [the discussions](https://github.com/Ionicone61/robin-pocket/discussions) are on GitHub.
+Robin is also **open source** now. It's a work in progress, and it doesn't replace 911. If you have a pair of radios, I'd love to hear how it does: [open Robin](https://ionicone61.github.io/robin-pocket/), read [the code](https://github.com/Ionicone61/robin-pocket), or join [the discussions](https://github.com/Ionicone61/robin-pocket/discussions).
 
 ## Alfred learns where he is
 Alfred is the [old Chromebook](../../projects/control-laptop/) that goes where I go. He had no GPS, so I gave him one from the parts pile:

@@ -2,7 +2,7 @@
 title: Robin, the pocket emergency helper
 kind: Phone app + off-grid radio
 status: building
-links: [Code on GitHub|https://github.com/Ionicone61/robin-pocket, Discussions|https://github.com/Ionicone61/robin-pocket/discussions]
+links: [Open Robin|https://ionicone61.github.io/robin-pocket/, Code on GitHub|https://github.com/Ionicone61/robin-pocket, Discussions|https://github.com/Ionicone61/robin-pocket/discussions]
 order: 9
 image: img/robin.png
 summary: ICE BOX for your pocket. A friendly helper on the phone for when something goes wrong away from home, and it talks to Meshtastic radios so it still works with no cell service.
@@ -40,6 +40,9 @@ I designed Robin with Claude Code as my co-pilot. Because it's an emergency tool
 Robin now runs on two phones with two radios, and check-ins, chat and SOS work between them. Testing with them turned up two things the fake radio hadn't shown:
 - **The radio drops messages sent too close together.** Robin now spaces them out and retries quickly.
 - **A locked phone may not sound the alarm** until Robin is opened, because Android puts apps to sleep. For now the radio's own buzzer covers that, so we keep the radio with us.
+
+## Try it
+Open [Robin](https://ionicone61.github.io/robin-pocket/) in Chrome, then ⋮ → **Add to Home screen** → **Install**. After that it opens with no signal.
 
 ## What you need
 Any recent phone for the cards, checklists and GPS tools. For the radio: Chrome on Android and a Meshtastic radio. It's made for the United States.
