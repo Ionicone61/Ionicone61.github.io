@@ -38,7 +38,11 @@
     },
     {
       "name": "Off-grid messaging (Meshtastic)",
-      "done": false
+      "done": true
+    },
+    {
+      "name": "GPS and offline street maps on the travel laptop",
+      "done": true
     },
     {
       "name": "Local AI on the new GPU",

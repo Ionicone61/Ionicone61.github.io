@@ -5,7 +5,7 @@ status: live
 order: 12
 image: img/laptop-desktop.jpg
 summary: An old Chromebook (board codename, honestly, "Cyan") running Linux Mint, set up to watch and run the whole lab from anywhere, with a yeti on the desktop.
-tags: [Linux Mint, XFCE, Conky, Tailscale, Chromebook, Python]
+tags: [Linux Mint, XFCE, Conky, Tailscale, Chromebook, Python, GPS, offline maps]
 ---
 My lab lives at home, but I don't. This little laptop is how I keep an eye on it from anywhere: one glance shows the laptop on the left and the homelab on the right, and it reaches the lab over Tailscale wherever I am.
 
@@ -25,6 +25,15 @@ It's an old Chromebook with firmware that lets it run regular Linux: a 2-core Ce
 - **Tailscale** connects it to home from anywhere. The Proxmox host advertises the home network, so the laptop can open the lab's dashboards as if it were home.
 - **A small network hook switches modes on its own.** At home, it uses the local network directly. Away, it routes lab traffic through Tailscale. The gauges show **HOME·LAN** or **AWAY·VIA PVE** so I always know which.
 - **No Proxmox password on the laptop.** The right-hand gauges read Proxmox through the Homepage dashboard's API proxy, the same read-only path the dashboard uses.
+
+## GPS and offline maps
+New in December 2026: the laptop knows where it is, even with no internet.
+- **GPS from the parts pile.** A small ATGM336H module, passed over USB by an ESP32 board with a damaged screen. A desktop panel shows the fix, satellites and accuracy.
+- **A street map on the drive.** My whole state in one file of about 245 MB, made from [OpenStreetMap](https://www.openstreetmap.org/copyright) data. It opens in 8 to 10 seconds and moves at about 30 frames a second.
+- **Private.** The map only talks to the laptop itself, and positions are never saved.
+- **Next:** its own [Meshtastic](../meshtastic/) radio, so the family's radios can show up on the map.
+
+The full story: [One step closer to off-grid](../../journey/one-step-closer-to-off-grid/).
 
 ## Bruce
 Bruce is a desktop assistant drawn from the same shapes as Hugo, ICE BOX's yeti, but in the dark cyan HUD style. He lives between the wallpaper and my windows. His code is open source: [Bruce, the desk yeti](../desk-yeti/).
