@@ -9,6 +9,10 @@ tags: [robin, meshtastic, lora, testing, debugging]
 
 Check-ins worked. The first SOS set off Alfred's alarm about a second later, and Robin showed the "seen" reply. Then I sent another SOS, and Alfred showed nothing.
 
+<div class="shots"><figure><img src="../../img/robin-sos-seen.png" alt="Robin's SOS screen: SOS is on, Alex saw it, sending your position every 2 minutes, with buttons to text your location, call 911, blink the flashlight, sound the siren and stop the SOS" loading="lazy" width="750" height="760"><figcaption>Sending: someone has seen it</figcaption></figure><figure><img src="../../img/robin-sos-alarm.png" alt="Robin's alarm screen: SOS from Alex, 1.07 miles northeast of you, with buttons Lead me there, I see it, Call 911 and Close" loading="lazy" width="750" height="760"><figcaption>Receiving: the full-screen alarm</figcaption></figure></div>
+
+*Both ends of an SOS when it works. These are screenshots of Robin running with a pretend radio, so the names and locations are made up.*
+
 ## What the search found
 All of Robin's earlier tests had used a pretend radio, and it was more forgiving than a real one. Claude Code read the radio's firmware, taught the pretend radio the same rules, and found three problems:
 
