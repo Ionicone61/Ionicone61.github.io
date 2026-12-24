@@ -28,6 +28,8 @@ All of Robin's earlier tests had used a pretend radio, and it was more forgiving
 Alfred's side was checked too. An SOS with a location, sent through a pretend radio, does set off his alarm. He also logs every packet now, before doing anything else with it, so the next miss should show where it was lost.
 
 ## Where it stands
+<div class="shots"><figure><img src="../../img/robin-radio.jpg" alt="A small olive-green Meshtastic radio with a tall black antenna, a little screen and two buttons, standing next to a laptop" loading="lazy" width="800" height="1002"><figcaption>One of the two radios (name pixelated)</figcaption></figure><figure><img src="../../img/robin-home.jpg" alt="Robin's home screen on a phone: a big Hold for SOS button, and a radio card that says Connected, your partner heard just now, with check-in buttons" loading="lazy" width="800" height="1002"><figcaption>Robin on my phone, connected to a real radio</figcaption></figure></div>
+
 - **Phone to phone works.** Robin is on two phones, each with its own radio, and our tests between them have gone well.
 - **Alfred doesn't count yet.** His radio went to the second phone. Until he has his own and passes a new test, nobody should rely on him to catch an SOS.
 - **A locked phone may stay quiet.** The SOS arrives, but the alarm may not show until Robin is opened. For now, the radio's own buzzer covers that.
