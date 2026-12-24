@@ -9,6 +9,8 @@ tags: [gps, esp32, hardware, off-grid]
 
 It turns out only the top 40% of the screen is bad. The rest works fine, so now it has something to show.
 
+<figure class="shot"><img src="../../img/gps-bridge.jpg" alt="The display board: a band of blue and white lines across the damaged top of the screen, and below it clear yellow text reading 3D fix, 7 satellites, accuracy 303 m, time 6:57 PM, speed 0 mph, GPS data OK" loading="lazy" width="560" height="802"><figcaption>The damaged band on top, and the new status screen below it. This was an early fix, with only 7 satellites, so the accuracy is still poor.</figcaption></figure>
+
 ## What it does now
 - **The screen** shows the fix, satellites, accuracy, time, speed, and whether GPS data is arriving. It never shows where I am, so anyone can glance at it.
 - **The light on the back** is green for a fix, and red for no fix or no data.
