@@ -23,7 +23,7 @@ This one really happened. A thumb drive brought a worm along, and Bruce's ops mo
 <figure class="comic"><a href="../img/comic/dark-night-vs-usb-worm.webp"><img src="../img/comic/dark-night-vs-usb-worm-800.webp" srcset="../img/comic/dark-night-vs-usb-worm-800.webp 800w, ../img/comic/dark-night-vs-usb-worm.webp 1672w" sizes="(max-width: 900px) 100vw, 880px" width="1672" height="941" alt="Dark Night, a small round winged yeti with a hammer, swings at a giant worm whose head is a USB plug, in a neon computer city." loading="lazy"></a></figure>
 
 ## Play it: Yeti Team: Night Patrol
-The USB invasion is now a game. Play as Hugo through the Dark Library and take on The Big Worm, on a computer or a phone. [Play Level 1](../games/yeti-brawler/) or read [how it was made](../projects/night-patrol/).
+The USB invasion is now a game. Play as Hugo through the Dark Library and take on The Big Worm, on a computer or a phone. [Play Level 1](../games/yeti-brawler/) or read [how it was made](../projects/night-patrol/). More levels to come.
 
 > [!NOTE]
 > **More issues are on the way.** Tap any page to see it full size.

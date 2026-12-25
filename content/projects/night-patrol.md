@@ -4,11 +4,11 @@ kind: Browser game
 status: building
 order: 14
 image: img/night-patrol.jpg
-summary: A side-scrolling brawler that goes with the Yeti Team comic. Hugo fights the USB worm invasion through the Dark Library. Level 1 is playable right in the browser, on a computer or a phone.
+summary: A side-scrolling brawler that goes with the Yeti Team comic. Hugo fights the USB worm invasion through the Dark Library. Level 1 is playable right in the browser, on a computer or a phone, with more levels to come.
 tags: [game, comic, JavaScript, kid-friendly, offline, work in progress]
 ---
 > [!NOTE]
-> **Level 1 is playable now.** [Play Yeti Team: Night Patrol](../../games/yeti-brawler/). It works on a computer (keyboard) or a phone (on-screen buttons, held sideways). More levels and more of the team are on the way.
+> **Level 1 is playable now.** [Play Yeti Team: Night Patrol](../../games/yeti-brawler/). It works on a computer (keyboard) or a phone (on-screen buttons, held sideways). **More levels to come**, with more of the team.
 
 The [comic](../../comic/) tells how the team came together. The game lets you play it. **Hugo** walks into the Dark Library (the homelab's NAS) to clear out a USB worm invasion, one screen at a time, and ends up face to face with **The Big Worm**.
 
