@@ -48,7 +48,7 @@ export function stepNet(n, dt) {
   const dx = e.x - n.x, dy = e.y - n.y, dz = tz - n.z, d = Math.hypot(dx, dy, dz) || 1, v = ROBIN.netSpeed * dt;
   if (d <= Math.max(10, v)) {
     n.caught = true; n.gone = true;
-    if (e.boss) { if (e.state === "approach" || e.state === "windup") { e.state = "tired"; e.t = 0; } }
+    if (e.boss) { if (["approach", "windup", "ports", "rev"].includes(e.state)) { e.state = "tired"; e.t = 0; } }
     else { e.state = "netted"; e.netT = ROBIN.netHold; e.atk = null; e.wind = 0; e.vx = 0; }
     return n;
   }

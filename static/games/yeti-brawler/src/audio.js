@@ -65,6 +65,13 @@ export const SFX = {
   halt: (c, o, t) => arp(c, o, t, ["E4", "C4", "A3", "E3"], 0.16, { type: "triangle", dur: 0.3, vol: 0.18 }),
   clear: (c, o, t) => { arp(c, o, t, ["C5", "E5", "G5", "C6", "G5", "C6"], 0.1, { dur: 0.16, vol: 0.12 }); arp(c, o, t, ["C3", "G3", "C4"], 0.2, { type: "triangle", dur: 0.3, vol: 0.2 }); },
   tell: (c, o, t) => tone(c, o, t, { f0: 1320, dur: 0.05, vol: 0.05 }),
+  snore: (c, o, t) => { tone(c, o, t, { type: "sawtooth", f0: 62, f1: 92, dur: 0.6, vol: 0.12 }); tone(c, o, t + 0.75, { type: "sine", f0: 520, f1: 300, dur: 0.4, vol: 0.08 }); },
+  flop: (c, o, t) => { tone(c, o, t, { type: "sine", f0: 130, f1: 38, dur: 0.3, vol: 0.45 }); hiss(c, o, t, { dur: 0.2, vol: 0.3, f0: 900, f1: 200 }); },
+  sizzle: (c, o, t) => hiss(c, o, t, { dur: 0.5, vol: 0.16, type: "highpass", f0: 5200, f1: 2600 }),
+  lure: (c, o, t) => arp(c, o, t, ["E6", "C6", "E6", "C6"], 0.08, { type: "triangle", dur: 0.09, vol: 0.1 }),
+  clang: (c, o, t) => { for (const [f, d] of [[1240, 0], [1870, 0], [930, 0.42], [1410, 0.42], [1100, 0.6]]) tone(c, o, t + d, { type: "triangle", f0: f, f1: f * 0.97, dur: 0.28, vol: d ? 0.09 : 0.13 }); hiss(c, o, t, { dur: 0.1, vol: 0.25, type: "highpass", f0: 3000 }); },
+  part: (c, o, t) => arp(c, o, t, ["G4", "C5", "E5", "G5"], 0.08, { dur: 0.14, vol: 0.12 }),
+  shield: (c, o, t) => { tone(c, o, t, { type: "sine", f0: 160, f1: 640, dur: 0.8, vol: 0.25 }); arp(c, o, t + 0.2, ["C5", "G5", "C6", "E6"], 0.1, { type: "triangle", dur: 0.35, vol: 0.12 }); },
   start: (c, o, t) => arp(c, o, t, ["A4", "E5", "A5"], 0.07, { dur: 0.12, vol: 0.12 }),
 };
 
@@ -79,6 +86,11 @@ export const TRACKS = {
     { wave: "square", vol: 0.05, pattern: "E4 - . A4 . C5 . B4 - . G4 . A4 - - . E4 - . A4 . C5 . D5 - . C5 B4 G4 - . . C5 - . B4 . A4 . G4 - . E4 . F4 - - . E4 - . G4 . A4 . B4 - . A4 G4 E4 - . ." },
     { wave: "triangle", vol: 0.18, pattern: "A1 . A2 . A1 . A2 . A1 . A2 . G1 . G2 . F1 . F2 . F1 . F2 . E1 . E2 . E1 . G2 ." },
     { wave: "drum", vol: 0.22, pattern: "K . H . S . H . K . H K S . H H" },
+  ] },
+  city: { bpm: 118, parts: [
+    { wave: "square", vol: 0.045, pattern: "D5 . A4 . F4 . A4 . C5 - . A4 G4 - . . D5 . A4 . F4 . G4 . A4 - - . C5 . D5 . F5 . D5 . A4 . D5 . E5 - . C5 G4 - . . A#4 . D5 . C5 . A4 . D5 - - - . . . ." },
+    { wave: "triangle", vol: 0.18, pattern: "D2 . . D2 . . F2 . C2 . . C2 . . E2 . A#1 . . A#1 . . D2 . C2 . . C2 . . C#2 ." },
+    { wave: "drum", vol: 0.2, pattern: "K . H H S . H . K . H K S . H H" },
   ] },
   boss: { bpm: 150, parts: [
     { wave: "sawtooth", vol: 0.035, pattern: "D4 . D4 F4 . D4 G4 . D4 . A4 G4 F4 . E4 . D4 . D4 F4 . D4 A4 . A#4 . A4 G4 F4 . E4 ." },

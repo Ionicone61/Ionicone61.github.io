@@ -8,12 +8,14 @@ import GLITCH from "../../assets/sprites/glitch_data.js";
 import BIGWORM from "../../assets/sprites/bigworm_data.js";
 import BRUCE from "../../assets/sprites/bruce_data.js";
 import DARKNIGHT from "../../assets/sprites/darknight_data.js";
+import BANE_ART from "../../assets/sprites/bane_data.js";
+import PHISH from "../../assets/sprites/phish_data.js";
 import ROBIN from "../../assets/sprites/robin_data.js";
 import ITEMS from "../../assets/sprites/items_data.js";
 import DRIVE_ART from "../../assets/sprites/drive_data.js";
 
-export const SPRITES = { ready: false, hugo: null, bruce: null, darknight: null, grub: null, spambot: null, glitch: null, bigworm: null, robin: null, items: null, drive: null };
-const SHEETS = { hugo: HUGO, bruce: BRUCE, darknight: DARKNIGHT, grub: GRUB, spambot: SPAMBOT, glitch: GLITCH, bigworm: BIGWORM, robin: ROBIN, items: ITEMS, drive: DRIVE_ART };
+export const SPRITES = { ready: false, hugo: null, bruce: null, darknight: null, grub: null, spambot: null, glitch: null, bigworm: null, robin: null, items: null, drive: null, bane: null, phish: null };
+const SHEETS = { hugo: HUGO, bruce: BRUCE, darknight: DARKNIGHT, grub: GRUB, spambot: SPAMBOT, glitch: GLITCH, bigworm: BIGWORM, robin: ROBIN, items: ITEMS, drive: DRIVE_ART, bane: BANE_ART, phish: PHISH };
 
 export function loadSprites(base = new URL("../../assets/sprites/", import.meta.url).href) {
   return Promise.all(Object.entries(SHEETS).map(([name, data]) => new Promise((ok, bad) => {
@@ -90,6 +92,21 @@ export function robinFrame(r) {
 
 // Dark Night: lands with his hammer, hovers, flaps when he moves. Swing 1 comes from behind and through,
 // swing 2 carries on up from there, and in the air he slams down.
+// Bane: his mask is on until he gives in. The orange poses are only for round 3, when he overheats.
+export function baneFrame(b, unmasked) {
+  if (unmasked) return "fixed";
+  if (b.state === "fixed") return "dizzy";
+  if (b.state === "working") return b.round === 2 ? "slide" : "fold";
+  if (b.state === "slide" || b.state === "rev") return "slide";
+  if (b.state === "dizzy") return "dizzy";
+  if (b.state === "ports" || b.state === "spew") return "ports";
+  if (b.state === "hop" || b.state === "flop") return b.state;
+  return ["intro", "nap", "tired"].includes(b.state) ? "nap" : "cross";
+}
+export function phishFrame(e) {
+  if (e.state === "hurt" || e.state === "netted" || e.state === "frozen") return "bumped";
+  return e.state === "attack" ? "bite" : e.state === "lure" || e.state === "windup" ? "lure" : "swim";
+}
 export function darkFrame(p, total) {
   if (p.state === "hurt") return "bump";
   if (p.atk && p.atk.name.startsWith("hammer")) {

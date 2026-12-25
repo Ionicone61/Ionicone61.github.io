@@ -7,6 +7,9 @@ import { drawPlan } from "../systems/render.js";
 import { lettering, tag, meter, panel, plain, slant, INK, ICE } from "../systems/comic.js";
 import { SPRITES } from "../systems/sprites.js";
 import { ATTACKS, DEPTH_BAND, canHit, applyHit, hurtPlayer, continuePlayer, isSpecial, stepMail, mailHits, attackPhase } from "../systems/combat.js";
+import { newTile, stepTile, tileHits, BURN } from "../systems/tiles.js";
+import { newBane, stepBane, hitBane, PARTS } from "../entities/boss_bane.js";
+import { drawCity, drawCityFront, drawTile, drawPhish, drawBane, drawLanding, drawShield } from "../systems/draw_city.js";
 import { newDrive, stepDrive, driveHits, SECTOR } from "../systems/hazards.js";
 import { newBigWorm, stepBoss, hitBoss } from "../entities/boss_worm.js";
 import { drawLibrary, drawLibraryFront, drawTerminal, COLORS } from "../systems/draw.js";
@@ -21,12 +24,24 @@ import { drawIceBlock, drawIceCharge, drawPickup, drawRobin, drawNet, drawNetOve
 
 // A playable level: screens lock, waves walk in from the edges, the screen clears when its last wave is gone.
 const HIT_STOP = 0.06;     // a tiny pause on every hit so blows feel solid
-const DRAW = { grub: drawGrub, spambot: drawSpambot, glitch: drawGlitch, bigworm: drawBigWorm };
+const DRAW = { grub: drawGrub, spambot: drawSpambot, glitch: drawGlitch, bigworm: drawBigWorm, phish: drawPhish, bane: drawBane };
+// what a level file can ask for by name
+const BACKDROPS = { library: [drawLibrary, drawLibraryFront], city: [drawCity, drawCityFront] };
+const BOSSES = {
+  bigworm: { make: newBigWorm, step: stepBoss, hit: hitBoss, enter: "roar" },
+  bane: { make: newBane, step: stepBane, hit: hitBane, enter: "snore" },
+};
+const HAZARDS = {
+  drive: { make: (hz, x0) => newDrive(x0 + hz.x, hz.lanes), step: stepDrive, hits: driveHits, hurt: SECTOR, draw: (ctx, d, cx, t) => { drawDrive(ctx, d, d.x - cx, t); drawDriveWave(ctx, d, cx, t); } },
+  tile: { make: (hz, x0) => newTile(x0 + hz.x, hz.y, hz), step: stepTile, hits: tileHits, hurt: BURN, draw: (ctx, d, cx, t) => drawTile(ctx, d, d.x - cx, t) },
+};
 const CONTINUE_SECS = 10;
 const touching = () => !!globalThis.document?.body.classList.contains("touching");
 
 export function levelScene(game, level) {
   const F = FIGHTERS[game.who] || FIGHTERS.hugo;
+  const [drawBack, drawFront] = BACKDROPS[level.backdrop];
+  const hitTheBoss = (e, a) => BOSSES[e.kind].hit(e, a);
   const s = {
     name: "level", level, player: newPlayer(level.start.x, level.start.y, game.who || "hugo"), cam: newCamera(),
     cleared: new Set(), spawners: {}, enemies: [], mail: [], sparks: [],
@@ -35,6 +50,7 @@ export function levelScene(game, level) {
     ice: [], pickups: [], pickedScreens: new Set(), robin: null, nets: [], pops: [], bossRadio: false, iceThrown: 0, robinCalls: 0,
     rays: [], raysFired: 0, darkCalls: 0,
   };
+  s.player.tough = level.tough;
   const sp = spans(level);
   const spark = (x, y) => s.sparks.push({ x, y, t: 0, seed: Math.random() * 6 });
   const pop = (x, y, msg, color) => s.pops.push({ x, y, msg, color, t: 0 });
@@ -52,7 +68,9 @@ export function levelScene(game, level) {
       if (e._ps !== e.state) {
         const st = e.state;
         if (st === "frozen") snd("freeze"); else if (st === "deleted") snd("pop"); else if (st === "windup") snd("tell");
-        else if (st === "netted") snd("net"); else if (st === "intro" || st === "erupt") snd("roar");
+        else if (st === "netted") snd("net"); else if ((st === "intro" && e.boss)) snd(BOSSES[e.kind].enter); else if (st === "erupt") snd("roar");
+        else if (st === "nap") snd("snore"); else if (st === "flop") snd("flop"); else if (st === "slide") snd("ray"); else if (st === "lure") snd("lure");
+        else if (["wake", "ports", "rev"].includes(st)) snd("tell"); else if (st === "working") snd("part"); else if (st === "fixed") snd("clang");
         e._ps = st;
       }
     }
@@ -62,7 +80,7 @@ export function levelScene(game, level) {
       const d = h.d, n = d.phase === "click" ? Math.floor(d.t / (1.0 / 3)) + 1 : 0;
       if (n > clicks) snd("click");
       clicks = n;
-      if (d._ps !== d.phase) { if (d.phase === "wave") snd("wave"); d._ps = d.phase; }
+      if (d._ps !== d.phase) { if (d.phase === "wave") snd("wave"); if (d.phase === "hot") snd("sizzle"); d._ps = d.phase; }
     }
   }
 
@@ -70,16 +88,16 @@ export function levelScene(game, level) {
     let r = 0, l = 0;
     for (const g of list) {
       const x = g.side === "l" ? s.cam.x - 30 - 40 * l++ : s.cam.x + VIEW_W + 30 + 40 * r++;
-      s.enemies.push(newEnemy(g.kind, x, g.y, true));
+      s.enemies.push(newEnemy(g.kind, x, g.y, true, level.tough));
     }
   }
 
   s.update = (dt, input) => {
     const p0 = s.player;
-    game.music?.(s.bossDone ? null : s.boss ? "boss" : "level");
+    game.music?.(s.bossDone ? null : s.boss?.state === "fixed" ? null : s.boss ? "boss" : level.music);
     if (s.bossDone) {                              // level clear card
       s.clearT += dt; s.t += dt;
-      if (s.clearT > 1.5 && (input.pressed("pause") || input.pressed("attack"))) game.go("title");
+      if (s.clearT > 1.5 && (input.pressed("pause") || input.pressed("attack"))) { if (level.clear.next) game.level = level.clear.next; game.go(level.clear.next ? "level" : "title"); }
       return;
     }
     if (p0.state === "halted") {                   // CONTINUE? countdown
@@ -118,7 +136,7 @@ export function levelScene(game, level) {
       p.atk.hit.add(e.id);
       if (e.kind === "mail") { e.gone = true; spark(e.x, e.y - e.z - 6); continue; }
       const gain = p.dark > 0 ? 0 : a.dmg;              // the hammer doesn't charge the bar
-      if (e.boss) { if (hitBoss(e, a.boss ? { ...a, dmg: a.boss } : a)) { snd("hit"); p.meter = Math.min(100, p.meter + gain); s.stopT = HIT_STOP; spark(e.x - p.face * 20, e.y - 40); } continue; }
+      if (e.boss) { if (hitTheBoss(e, a.boss ? { ...a, dmg: a.boss } : a)) { snd("hit"); p.meter = Math.min(100, p.meter + gain); s.stopT = HIT_STOP; spark(e.x - p.face * 20, e.y - 40); } continue; }
       applyHit(e, a, p.face); snd("hit");
       if (p.atk.name === "jab3") p.comboHitT = 0;
       p.meter = Math.min(100, p.meter + gain);
@@ -127,21 +145,28 @@ export function levelScene(game, level) {
     }
 
     // enemies think and attack
-    const world = { enemies: s.enemies, mail: s.mail, rand: Math.random, view: { minX: b.minX, maxX: b.maxX } };
+    const world = { enemies: s.enemies, mail: s.mail, rand: Math.random, view: { minX: b.minX, maxX: b.maxX }, tug: 0 };
     for (const e of s.enemies) {
       if (e.boss) {
-        const bw = { spawn: [], rand: Math.random, view: world.view };
-        stepBoss(e, p, dt, bw);
-        for (const g of bw.spawn) { const n = newEnemy(g.kind, g.x, g.y); n.flash = 0.3; s.enemies.push(n); }
+        const bw = { spawn: [], mail: s.mail, tiles: [], shake: 0, rand: Math.random, view: world.view };
+        BOSSES[e.kind].step(e, p, dt, bw);
+        if (bw.shake) s.shake = bw.shake;
+        for (const q of bw.tiles) s.hazards.push({ screen: s.cam.locked, kind: "tile", d: newTile(q.x, q.y, { wait: 0, once: true, warn: 0.4 }) });
+        if (e.parts > (e._parts || 0)) { e._parts = e.parts; pop(e.x, e.y - 120, PARTS[e.parts - 1], "#5fffb0"); s.shake = 0.2; }
+        if (e.shield && !s.shielded) {                 // he does his job: one shield, and all the junk is blocked
+          s.shielded = true; s.shake = 0.4; snd("shield"); s.mail.length = 0; s.hazards.length = 0; p.vx = 0;
+          for (const o of s.enemies) if (!o.boss && !["frozen", "deleted"].includes(o.state)) { o.state = "frozen"; o.t = 0; o.hp = 0; o.atk = null; o.vx = 0; }
+        }
+        for (const g of bw.spawn) { const n = newEnemy(g.kind, g.x, g.y, false, level.tough); n.flash = 0.3; s.enemies.push(n); }
         if (e.state === "windup" || (e.state === "under" && e.locked)) s.sawWindup = true;
         if (e.state === "erupt" && e.t < 0.05) s.shake = 0.35;
-        if (e.atk && e.atk.name === "erupt" && attackPhase(ATTACKS.erupt, e.atk.t) === "active" && !e.atk.hit.has(p.id) &&
-            Math.abs(p.x - e.x) < ATTACKS.erupt.around && Math.abs(p.y - e.y) < DEPTH_BAND + 8 && p.z < 30) {
+        if (e.atk && ATTACKS[e.atk.name].around && attackPhase(ATTACKS[e.atk.name], e.atk.t) === "active" && !e.atk.hit.has(p.id) &&
+            Math.abs(p.x - e.x) < ATTACKS[e.atk.name].around && Math.abs(p.y - e.y) < DEPTH_BAND + 8 && p.z < 30) {
           e.atk.hit.add(p.id);
-          if (hurtPlayer(p, ATTACKS.erupt, Math.sign(p.x - e.x) || 1)) { s.stopT = HIT_STOP; spark(p.x, p.y - 40); }
-        } else if (e.atk && e.atk.name === "slam" && canHit(e, p)) {
+          if (hurtPlayer(p, ATTACKS[e.atk.name], Math.sign(p.x - e.x) || 1)) { s.stopT = HIT_STOP; spark(p.x, p.y - 40); }
+        } else if (e.atk && !ATTACKS[e.atk.name].around && canHit(e, p)) {
           e.atk.hit.add(p.id);
-          if (hurtPlayer(p, ATTACKS.slam, e.face)) { s.stopT = HIT_STOP; s.shake = 0.2; spark(p.x, p.y - 40); }
+          if (hurtPlayer(p, ATTACKS[e.atk.name], e.face)) { s.stopT = HIT_STOP; s.shake = 0.2; spark(p.x, p.y - 40); }
         }
         continue;
       }
@@ -152,6 +177,7 @@ export function levelScene(game, level) {
         if (hurtPlayer(p, ATTACKS[e.atk.name], e.face)) { s.stopT = HIT_STOP; spark(p.x, p.y - p.z - 30); }
       }
     }
+    if (world.tug) p.x = Math.min(Math.max(p.x + world.tug * dt, b.minX), b.maxX);      // a phish's bait is pulling
     for (const m of s.mail) {
       stepMail(m, dt);
       if (mailHits(m, p) && hurtPlayer(p, ATTACKS.mail, Math.sign(m.vx))) { m.gone = true; spark(p.x, p.y - 30); }
@@ -164,7 +190,7 @@ export function levelScene(game, level) {
         b.hit.add(e.id);
         if (e.kind === "mail") { e.gone = true; continue; }
         const a = b.big ? ATTACKS.iceBig : ATTACKS.ice_hit;
-        if (e.boss) hitBoss(e, a); else applyHit(e, a, b.face);
+        if (e.boss) hitTheBoss(e, a); else applyHit(e, a, b.face);
         s.stopT = HIT_STOP * 1.5; spark(e.x, e.y - 24);
       }
     }
@@ -176,7 +202,7 @@ export function levelScene(game, level) {
         r.hit.add(e.id);
         if (e.kind === "mail") { e.gone = true; continue; }
         const a = r.big ? ATTACKS.rayBig : ATTACKS.ray_hit;
-        if (e.boss) hitBoss(e, a); else applyHit(e, a, r.face);
+        if (e.boss) hitTheBoss(e, a); else applyHit(e, a, r.face);
         spark(e.x, e.y - 30);
       }
       stepRay(r, dt);
@@ -195,14 +221,15 @@ export function levelScene(game, level) {
     s.nets = s.nets.filter((n) => !n.gone);
     for (const q of s.pops) q.t += dt;
     s.pops = s.pops.filter((q) => q.t < 1.2);
-    // hardware hazards (the failing drive): only while their screen is locked
+    // hardware hazards (the failing drive, hot tiles): only while their screen is locked
     for (const h of s.hazards) {
-      stepDrive(h.d, dt);
+      const H = HAZARDS[h.kind];
+      H.step(h.d, dt);
       for (const b of [p, ...s.enemies]) {
-        if (b.boss || b.state === "frozen" || b.state === "deleted" || b.state === "enter" || h.d.hitIds.has(b.id) || !driveHits(h.d, b)) continue;
+        if (b.boss || b.state === "frozen" || b.state === "deleted" || b.state === "enter" || h.d.hitIds.has(b.id) || !H.hits(h.d, b)) continue;
         h.d.hitIds.add(b.id);
-        if (b === p) { if (hurtPlayer(p, SECTOR, -1)) spark(p.x, p.y - 30); }
-        else { applyHit(b, SECTOR, -1); spark(b.x, b.y - 20); }
+        if (b === p) { if (hurtPlayer(p, H.hurt, h.kind === "tile" ? Math.sign(p.x - h.d.x) || -1 : -1)) spark(p.x, p.y - 30); }
+        else { applyHit(b, H.hurt, h.kind === "tile" ? Math.sign(b.x - h.d.x) || 1 : -1); spark(b.x, b.y - 20); }
       }
     }
     s.enemies = s.enemies.filter((e) => !e.gone);
@@ -212,9 +239,9 @@ export function levelScene(game, level) {
 
     // screen locks: waves, then clear
     const L = s.cam.locked;
-    s.hazards = s.hazards.filter((h) => h.screen === L);
+    s.hazards = s.hazards.filter((h) => h.screen === L && !h.d.gone);
     if (L !== -1 && !s.hazards.length && level.screens[L].hazards)
-      for (const hz of level.screens[L].hazards) s.hazards.push({ screen: L, d: newDrive(sp[L].start + hz.x, hz.lanes) });
+      for (const hz of level.screens[L].hazards) s.hazards.push({ screen: L, kind: hz.kind, d: HAZARDS[hz.kind].make(hz, sp[L].start) });
     if (L !== -1 && !s.pickedScreens.has(L)) {
       s.pickedScreens.add(L);
       for (const k of level.screens[L].pickups || []) s.pickups.push(newPickup(k.kind === "radio" ? F.pickup : k.kind, sp[L].start + k.x, k.y));
@@ -226,9 +253,9 @@ export function levelScene(game, level) {
       if (spn.done && s.enemies.length === 0) { s.cleared.add(L); s.goT = 2.5; }
     }
     if (L !== -1 && level.screens[L].boss && !s.boss) {
-      s.boss = newBigWorm(s.cam.x + VIEW_W - 110, 214); s.enemies.push(s.boss); s.shake = 0.6;
+      s.boss = BOSSES[level.screens[L].boss].make(s.cam.x + VIEW_W - 110, 214); s.enemies.push(s.boss); s.shake = 0.6;
     }
-    if (s.boss && s.boss.gone && !s.bossDone) { s.bossDone = true; s.cleared.add(L); s.clearT = 0; snd("clear"); }
+    if (s.boss && (s.boss.gone || s.boss.done) && !s.bossDone) { s.bossDone = true; s.cleared.add(L); s.clearT = 0; snd("clear"); game.reached?.(level.clear.next || level.n); }
     sounds(p);
     s.shake = Math.max(0, s.shake - dt);
   };
@@ -241,10 +268,11 @@ export function levelScene(game, level) {
     const cx = s.cam.x;
     ctx.save();
     if (s.shake > 0) ctx.translate(Math.round(Math.sin(s.t * 90) * 3 * s.shake / 0.35), 0);
-    drawLibrary(ctx, cx, s.t);
-    for (const h of s.hazards) { drawDrive(ctx, h.d, h.d.x - cx, s.t); drawDriveWave(ctx, h.d, cx, s.t); }
+    drawBack(ctx, cx, s.t, !!s.shielded);
+    for (const h of s.hazards) HAZARDS[h.kind].draw(ctx, h.d, cx, s.t);
+    if (s.boss?.kind === "bane") drawLanding(ctx, s.boss, cx);
     level.screens.forEach((scr, i) => {
-      if (scr.checkpoint != null) drawTerminal(ctx, sp[i].start + scr.checkpoint - cx, FLOOR_TOP - 10, "CHI", s.player.x > sp[i].start + scr.checkpoint);
+      if (scr.checkpoint != null) drawTerminal(ctx, sp[i].start + scr.checkpoint - cx, FLOOR_TOP - 10, level.terminal, s.player.x > sp[i].start + scr.checkpoint);
     });
     const plan = drawPlan([s.player, ...s.enemies, ...s.mail, ...s.ice, ...s.pickups], s.player, s.boss);
     for (const e of plan.order) {
@@ -266,18 +294,19 @@ export function levelScene(game, level) {
       big(ctx, s.player.x - cx, s.player.y, () => drawFighter(ctx, s.player, s.player.x - cx, s.t));
       ctx.restore();
     }
+    if (s.boss?.shield) drawShield(ctx, s.boss, s.boss.x - cx, s.t);
     for (const r of s.rays) drawRay(ctx, r, r.x - cx, s.t);
     for (const n of s.nets) big(ctx, n.x - cx, n.y, () => drawNet(ctx, n, n.x - cx, s.t));
     if (s.robin) big(ctx, s.robin.x - cx, s.robin.y, () => drawRobin(ctx, s.robin, s.robin.x - cx, s.t));
     for (const q of s.pops) lettering(ctx, q.msg, q.x - cx, q.y - q.t * 20, { size: 13, align: "center", fill: q.color, alpha: Math.min(1, 2 * (1.2 - q.t)) });
     for (const k of s.sparks) drawSpark(ctx, k, k.x - cx);
-    drawLibraryFront(ctx, cx, s.t);
+    drawFront(ctx, cx, s.t);
     ctx.restore();
     if (s.player.rebootT > 0) lettering(ctx, "REBOOTING\u2026", s.player.x - cx, s.player.y - 100, { size: 11, align: "center", fill: "ice" });
     hud(ctx);
     if (s.player.state === "halted") overlay(ctx, "SYSTEM HALTED", `CONTINUE?  ${Math.max(0, Math.ceil(CONTINUE_SECS - s.haltT))}`, touching() ? `Tap HIT to reboot ${F.name}` : `Press Enter or J to reboot ${F.name}`, COLORS.warn, 84);
     if (s.bossDone && s.clearT > 0.4) {
-      overlay(ctx, "LEVEL 1 CLEAR", "The Dark Library is safe!", s.clearT > 1.5 ? `Next stop: bane (coming in a later build).  ${touching() ? "Tap HIT" : "Enter"} for the title` : "", COLORS.trim);
+      overlay(ctx, `LEVEL ${level.n} CLEAR`, level.clear.line, s.clearT > 1.5 ? `${touching() ? "Tap HIT" : "Press Enter"} for ${level.clear.next ? "level " + level.clear.next : "the title. More levels to come!"}` : "", COLORS.trim);
       const m = Math.floor(s.t / 60), sec = String(Math.floor(s.t % 60)).padStart(2, "0");
       plain(ctx, `TIME ${m}:${sec}     CONTINUES ${s.player.continues}`, VIEW_W / 2, 176, { size: 8, align: "center", color: "#8fc3d8" });
     }
@@ -336,7 +365,7 @@ export function levelScene(game, level) {
     }
     // level name + screens, clear of the pause and sound buttons when they're showing
     const R = VIEW_W - (touch ? 70 : 9);
-    tag(ctx, "THE USB INVASION", R, 4, { size: 8, align: "right" });
+    tag(ctx, level.name.toUpperCase(), R, 4, { size: 8, align: "right" });
     level.screens.forEach((scr, i) => {
       const x = R - (level.screens.length - i) * 15 + 1;
       slant(ctx, x, 19, 11, 6); ctx.lineJoin = "round"; ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke();
@@ -353,12 +382,12 @@ export function levelScene(game, level) {
     }
     if (s.goT > 0 && Math.sin(s.t * 10) > -0.2) lettering(ctx, "GO!  \u25B6", VIEW_W - 14 + Math.sin(s.t * 10) * 3, 130, { size: 24, fill: "gold", align: "right" });
     const b = s.boss;
-    if (b && !b.gone && b.state !== "intro") {
+    if (b && !b.gone && b.state !== "intro" && b.hp > 0) {
       meter(ctx, 138, 256, 204, 8, b.hp / b.maxHp, ["#ff9aa2", "#d81f36"]);
-      tag(ctx, "THE BIG WORM", VIEW_W / 2, 242, { size: 8, align: "center", color: "#ff4d5e", ink: "#ffffff" });
+      tag(ctx, level.boss.name, VIEW_W / 2, 242, { size: 8, align: "center", color: "#ff4d5e", ink: "#ffffff" });
     } else if (b && b.state === "intro") {
       ctx.fillStyle = "rgba(4,7,12,0.66)"; slant(ctx, 70, 56, 325, 34, 14); ctx.fill();
-      lettering(ctx, "WARNING! THE BIG WORM", VIEW_W / 2, 81, { size: 22, align: "center", fill: "red", max: 310, alpha: Math.sin(s.t * 12) > 0 ? 1 : 0.45 });
+      lettering(ctx, level.boss.intro, VIEW_W / 2, 81, { size: 22, align: "center", fill: "red", max: 310, alpha: Math.sin(s.t * 12) > 0 ? 1 : 0.45 });
     }
   }
   return s;

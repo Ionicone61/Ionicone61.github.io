@@ -14,6 +14,7 @@ export const ATTACKS = {
   // enemies (their wind-up tell comes before startup, see entities/enemy.js)
   bite: { dmg: 6, startup: 0.0, active: 0.15, recover: 0.25, reach: 30, z: [0, 30], knock: 60, stun: 0.35 },
   dash: { dmg: 7, startup: 0.0, active: 0.30, recover: 0.30, reach: 26, z: [0, 44], knock: 120, stun: 0.4 },
+  nip: { dmg: 7, startup: 0.0, active: 0.18, recover: 0.3, reach: 40, z: [0, 44], knock: 80, stun: 0.35 },
   mail: { dmg: 8, knock: 50, stun: 0.3 },
   // Hugo's power move: the wind-up ("ice") throws a sliding ice block; ice_hit / iceBig are what the block does
   ice: { dmg: 0, startup: 0.25, active: 0.05, recover: 0.25, reach: 0, z: [0, 0], knock: 0, stun: 0 },
@@ -91,7 +92,9 @@ export function stepBody(b, dt) {
 export function hurtPlayer(p, a, face) {
   if (p.invulnT > 0 || p.rebootT > 0 || p.state === "halted") return false;
   p.atk = null; p.queued = false;
-  p.hp = Math.max(0, p.hp - a.dmg);
+  const dmg = Math.round(a.dmg * (p.tough || 1));                    // later levels hit a little harder
+  p.taken = (p.taken || 0) + dmg;
+  p.hp = Math.max(0, p.hp - dmg);
   if (p.hp === 0) {
     p.lives = Math.max(0, (p.lives ?? 3) - 1); p.dark = 0;
     if (p.lives === 0) { p.state = "halted"; p.vx = 0; p.t = 0; return true; }

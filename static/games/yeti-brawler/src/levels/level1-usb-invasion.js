@@ -2,7 +2,11 @@
 // Screens are laid end to end; each is at least one view (480) wide. Waves arrive in M3, pickups and
 // checkpoints in M4. Adding a level = adding a file like this one.
 export const LEVEL1 = {
-  id: "usb-invasion",
+  id: "usb-invasion", n: 1,
+  tough: 1,                     // each level is a little tougher: enemies move and attack this much faster, and hits cost this much more
+  backdrop: "library", music: "level", terminal: "CHI",
+  boss: { name: "THE BIG WORM", intro: "WARNING! THE BIG WORM" },
+  clear: { line: "The Dark Library is safe!", next: 2 },
   name: "The USB Invasion",
   place: "The Dark Library",
   start: { x: 60, y: 214 },

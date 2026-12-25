@@ -5,6 +5,7 @@ import { Input } from "./input.js";
 import { setupTouch } from "./touch.js";
 import { Sound } from "./audio.js";
 import { loadArt, ART } from "./systems/art.js";
+import { loadCity, CITY } from "./systems/art_city.js";
 import { loadSprites, SPRITES } from "./systems/sprites.js";
 import { titleScene } from "./scenes/title.js";
 import { introScene, loadIntro, INTRO } from "./scenes/intro.js";
@@ -12,6 +13,10 @@ import { selectScene } from "./scenes/select.js";
 import { FIGHTERS } from "./entities/fighters.js";
 import { levelScene } from "./scenes/level.js";
 import { LEVEL1 } from "./levels/level1-usb-invasion.js";
+import { LEVEL2 } from "./levels/level2-one-job.js";
+import { readLevel, saveLevel } from "./progress.js";
+
+const LEVELS = [LEVEL1, LEVEL2];
 
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
@@ -24,6 +29,10 @@ for (const ev of ["keydown", "pointerdown"]) window.addEventListener(ev, () => a
 
 const game = {
   scene: null,
+  levels: LEVELS,
+  level: 1,                     // the level you play next; the title offers those you've reached
+  best: readLevel(storage),
+  reached(n) { game.best = Math.max(game.best, n); saveLevel(storage, n); },
   who: "hugo",                  // who you play as (scenes/select.js)
   point(p) { const r = canvas.getBoundingClientRect(); return { x: (p.x - r.left) * VIEW_W / r.width, y: (p.y - r.top) * VIEW_H / r.height }; },
   audio,
@@ -31,14 +40,18 @@ const game = {
   music: (t) => audio.music(t),
   muted: () => audio.muted,
   art: ART,
+  city: CITY,
   sprites: SPRITES,
   intro: INTRO,
   go(name) {
     document.body.dataset.scene = name;                                      // style.css hides the touch buttons on the select screen
     touch.querySelector(".special").textContent = FIGHTERS[game.who].button;
-    game.scene = name === "select" ? selectScene(game) : name === "level" ? levelScene(game, LEVEL1) : name === "intro" ? introScene(game) : titleScene(game);
+    game.scene = name === "select" ? selectScene(game) : name === "level" ? levelScene(game, LEVELS[game.level - 1]) : name === "intro" ? introScene(game) : titleScene(game);
   },
 };
+// ?level=2 in the address goes straight to offering that level (handy for trying it out)
+const want = parseInt(new URLSearchParams(location.search).get("level"), 10);
+if (want > 1 && want <= LEVELS.length) { game.reached(want); game.level = want; }
 window.__yeti = game;          // handle for tests/smoke.html and for poking at things in devtools
 // the intro plays first on every visit (any tap or key skips it); ?nointro goes straight to the title (screenshots)
 if (new URLSearchParams(location.search).has("nointro")) game.go("title");
@@ -82,5 +95,6 @@ function frame(now) {
 // painted backgrounds load first (a few hundred KB); if they fail, the code-drawn library is used instead
 Promise.all([
   loadArt().catch((e) => console.warn("backgrounds not loaded, using drawn ones:", e.message)),
+  loadCity().catch((e) => console.warn("level 2 art not loaded, using the drawn city:", e.message)),
   loadSprites().catch((e) => console.warn("sprites not loaded, using drawn fighters:", e.message)),
 ]).finally(() => nextFrame(frame));

@@ -8,11 +8,15 @@ import { newPlayer } from "../entities/player.js";
 export function titleScene(game) {
   const hugo = newPlayer(240, 258);
   let t = 0;
+  const flip = () => { game.level = game.level % game.best + 1; game.sound?.("tell"); };      // only when there's more than one to pick
+  const onTag = (p) => p.x > 196 && p.x < 458 && p.y > 116 && p.y < 146;
   return {
     name: "title",
     update(dt, input) {
       t += dt;
       game.music?.("title");
+      if (game.best > 1 && (input.pressed("left") || input.pressed("right"))) return flip();
+      if (game.best > 1 && input.tapped() && input.tapAt && onTag(game.point(input.tapAt))) return flip();
       if (input.tapped() || input.pressed("pause") || input.pressed("attack")) { game.sound?.("start"); game.go("select"); }
     },
     draw(ctx) {
@@ -32,7 +36,8 @@ export function titleScene(game) {
         ? [["MOVE", "Thumb stick (left side)"], ["ATTACK", "HIT"], ["JUMP", "JUMP"], ["POWER", "ICE or RAY when the bar is full"], ["PAUSE", "II (top right)"]]
         : [["MOVE", "Arrows or WASD"], ["ATTACK", "J"], ["JUMP", "K or Space"], ["POWER", "L when the bar under UPTIME is full"], ["PAUSE", "Esc or Enter"]];
       panel(ctx, 196, 134, 262, 78);
-      tag(ctx, "LEVEL 1: THE USB INVASION", 208, 127, { size: 8.5 });
+      const L = game.levels[game.level - 1], name = `LEVEL ${L.n}: ${L.name.toUpperCase()}`;
+      tag(ctx, game.best > 1 ? `\u25C0  ${name}  \u25B6` : name, 208, 127, { size: 8.5 });
       rows.forEach(([k, v], i) => {
         lettering(ctx, k, 212, 155 + i * 12, { size: 9, fill: "#5fe6ff", ink: 0 });
         plain(ctx, v, 284, 155 + i * 12, { size: 9 });
