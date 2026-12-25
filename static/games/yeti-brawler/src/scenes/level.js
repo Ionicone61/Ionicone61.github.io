@@ -6,16 +6,18 @@ import { newSpawner, stepSpawner } from "../systems/spawner.js";
 import { drawPlan } from "../systems/render.js";
 import { lettering, tag, meter, panel, plain, slant, INK, ICE } from "../systems/comic.js";
 import { SPRITES } from "../systems/sprites.js";
-import { ATTACKS, DEPTH_BAND, canHit, applyHit, hurtPlayer, continuePlayer, stepMail, mailHits, attackPhase } from "../systems/combat.js";
+import { ATTACKS, DEPTH_BAND, canHit, applyHit, hurtPlayer, continuePlayer, isSpecial, stepMail, mailHits, attackPhase } from "../systems/combat.js";
 import { newDrive, stepDrive, driveHits, SECTOR } from "../systems/hazards.js";
 import { newBigWorm, stepBoss, hitBoss } from "../entities/boss_worm.js";
 import { drawLibrary, drawLibraryFront, drawTerminal, COLORS } from "../systems/draw.js";
-import { drawHugo, drawGrub, drawSpambot, drawGlitch, drawMail, drawSpark } from "../systems/draw_fighters.js";
+import { drawFighter, drawGrub, drawSpambot, drawGlitch, drawMail, drawSpark } from "../systems/draw_fighters.js";
 import { drawBigWorm, drawDrive, drawDriveWave } from "../systems/draw_boss.js";
 import { newIceBlock, stepIce, iceHits } from "../systems/ice.js";
+import { newRay, stepRay, rayHits } from "../systems/ray.js";
+import { FIGHTERS, DARK } from "../entities/fighters.js";
 import { newPickup, pickupTouch, applyPickup } from "../systems/pickups.js";
 import { stepRobin, stepNet } from "../entities/robin.js";
-import { drawIceBlock, drawIceCharge, drawPickup, drawRobin, drawNet, drawNetOver } from "../systems/draw_extras.js";
+import { drawIceBlock, drawIceCharge, drawPickup, drawRobin, drawNet, drawNetOver, drawRay, drawRayCharge, drawStun } from "../systems/draw_extras.js";
 
 // A playable level: screens lock, waves walk in from the edges, the screen clears when its last wave is gone.
 const HIT_STOP = 0.06;     // a tiny pause on every hit so blows feel solid
@@ -24,12 +26,14 @@ const CONTINUE_SECS = 10;
 const touching = () => !!globalThis.document?.body.classList.contains("touching");
 
 export function levelScene(game, level) {
+  const F = FIGHTERS[game.who] || FIGHTERS.hugo;
   const s = {
-    name: "level", level, player: newPlayer(level.start.x, level.start.y), cam: newCamera(),
+    name: "level", level, player: newPlayer(level.start.x, level.start.y, game.who || "hugo"), cam: newCamera(),
     cleared: new Set(), spawners: {}, enemies: [], mail: [], sparks: [],
     goT: 0, stopT: 0, paused: false, t: 0, bannerT: 2.6, sawWindup: false,
     hazards: [], boss: null, bossDone: false, clearT: 0, haltT: 0, shake: 0,
     ice: [], pickups: [], pickedScreens: new Set(), robin: null, nets: [], pops: [], bossRadio: false, iceThrown: 0, robinCalls: 0,
+    rays: [], raysFired: 0, darkCalls: 0,
   };
   const sp = spans(level);
   const spark = (x, y) => s.sparks.push({ x, y, t: 0, seed: Math.random() * 6 });
@@ -38,7 +42,7 @@ export function levelScene(game, level) {
   let mailCount = 0, lastAtk = null, wasZ = 0, clicks = 0;
   // sounds that follow state changes (enemy froze, boss rose, drive clicked...), checked once per step
   function sounds(p) {
-    if (p.atk && p.atk !== lastAtk && p.atk.name !== "ice") snd("punch");
+    if (p.atk && p.atk !== lastAtk && !isSpecial(p.atk.name)) snd(p.atk.name.startsWith("hammer") ? "hammer" : "punch");
     lastAtk = p.atk;
     if (p.z > 0 && wasZ === 0 && p.state === "jump") snd("jump");
     wasZ = p.z;
@@ -101,16 +105,23 @@ export function levelScene(game, level) {
       s.iceThrown++; s.shake = 0.15; p.throwIce = null; snd("ice");
       if (s.ice[s.ice.length - 1].big) pop(p.x, p.y - 100, "COMBO FREEZE!", "#bff4ff");
     }
-    // Hugo's blows: enemies, and junk mail punched out of the air
+    if (p.fireRay) {
+      s.rays.push(newRay(p.x, p.y, p.fireRay.face, p.fireRay.big));
+      s.raysFired++; s.shake = 0.2; snd("ray");
+      if (p.fireRay.big) pop(p.x, p.y - 100, "COMBO STRIKE!", "#d9ccff");
+      p.fireRay = null;
+    }
+    // the player's blows: enemies, and junk mail punched out of the air
     for (const e of [...s.enemies, ...s.mail]) {
       if (!canHit(p, e)) continue;
       const a = ATTACKS[p.atk.name];
       p.atk.hit.add(e.id);
       if (e.kind === "mail") { e.gone = true; spark(e.x, e.y - e.z - 6); continue; }
-      if (e.boss) { if (hitBoss(e, a)) { snd("hit"); p.meter = Math.min(100, p.meter + a.dmg); s.stopT = HIT_STOP; spark(e.x - p.face * 20, e.y - 40); } continue; }
+      const gain = p.dark > 0 ? 0 : a.dmg;              // the hammer doesn't charge the bar
+      if (e.boss) { if (hitBoss(e, a.boss ? { ...a, dmg: a.boss } : a)) { snd("hit"); p.meter = Math.min(100, p.meter + gain); s.stopT = HIT_STOP; spark(e.x - p.face * 20, e.y - 40); } continue; }
       applyHit(e, a, p.face); snd("hit");
       if (p.atk.name === "jab3") p.comboHitT = 0;
-      p.meter = Math.min(100, p.meter + a.dmg);
+      p.meter = Math.min(100, p.meter + gain);
       s.stopT = HIT_STOP;
       spark(e.x - p.face * 6, e.y - e.z - 22);
     }
@@ -158,10 +169,24 @@ export function levelScene(game, level) {
       }
     }
     s.ice = s.ice.filter((b) => !b.gone);
+    // lightning rays: the whole lane at once
+    for (const r of s.rays) {
+      for (const e of [...s.enemies, ...s.mail]) {
+        if (["frozen", "deleted", "enter"].includes(e.state) || !rayHits(r, e)) continue;
+        r.hit.add(e.id);
+        if (e.kind === "mail") { e.gone = true; continue; }
+        const a = r.big ? ATTACKS.rayBig : ATTACKS.ray_hit;
+        if (e.boss) hitBoss(e, a); else applyHit(e, a, r.face);
+        spark(e.x, e.y - 30);
+      }
+      stepRay(r, dt);
+    }
+    s.rays = s.rays.filter((r) => !r.gone);
     // pickups + Robin
     for (const k of s.pickups) if (pickupTouch(k, p)) {
       applyPickup(k, p, s);
-      snd(k.kind === "radio" ? "robin" : "pickup");
+      snd(k.kind === "radio" ? "robin" : k.kind === "alert" ? "alert" : "pickup");
+      if (k.kind === "alert") { s.darkCalls++; s.shake = 0.35; pop(p.x, p.y - 100, "DARK NIGHT!", "#ff6a5e"); continue; }
       if (k.kind === "radio") { s.robinCalls++; pop(p.x, p.y - 100, "ROBIN!", "#ffb703"); } else pop(p.x, p.y - 100, "+UPTIME", "#5fffb0");
     }
     s.pickups = s.pickups.filter((k) => !k.gone);
@@ -192,9 +217,9 @@ export function levelScene(game, level) {
       for (const hz of level.screens[L].hazards) s.hazards.push({ screen: L, d: newDrive(sp[L].start + hz.x, hz.lanes) });
     if (L !== -1 && !s.pickedScreens.has(L)) {
       s.pickedScreens.add(L);
-      for (const k of level.screens[L].pickups || []) s.pickups.push(newPickup(k.kind, sp[L].start + k.x, k.y));
+      for (const k of level.screens[L].pickups || []) s.pickups.push(newPickup(k.kind === "radio" ? F.pickup : k.kind, sp[L].start + k.x, k.y));
     }
-    if (s.boss && s.boss.called && !s.bossRadio) { s.bossRadio = true; s.pickups.push(newPickup("radio", s.cam.x + 120, 236)); }
+    if (s.boss && s.boss.called && !s.bossRadio) { s.bossRadio = true; s.pickups.push(newPickup(F.pickup, s.cam.x + 120, 236)); }
     if (L !== -1 && !level.screens[L].boss) {
       const spn = s.spawners[L] || (s.spawners[L] = newSpawner());
       spawn(stepSpawner(spn, level.screens[L], s.enemies.length));
@@ -225,19 +250,23 @@ export function levelScene(game, level) {
     for (const e of plan.order) {
       const sx = e.x - cx;
       if (e === s.player) big(ctx, sx, e.y, () => {
-        drawHugo(ctx, e, sx, s.t);
-        if (e.atk && e.atk.name === "ice" && !e.atk.thrown) drawIceCharge(ctx, e, sx, e.atk.t / ATTACKS.ice.startup);
+        drawFighter(ctx, e, sx, s.t, s.bossDone ? "cheer" : undefined);            // he won: celebrate
+        if (e.atk && isSpecial(e.atk.name) && !e.atk.thrown) {
+          const k = e.atk.t / ATTACKS[e.atk.name].startup;
+          if (e.atk.name === "ice") drawIceCharge(ctx, e, sx, k); else drawRayCharge(ctx, e, sx, k, s.t);
+        }
       });
       else if (e.kind === "ice") big(ctx, sx, e.y, () => drawIceBlock(ctx, e, sx, s.t));
-      else if (e.kind === "patch" || e.kind === "radio") big(ctx, sx, e.y, () => drawPickup(ctx, e, sx, s.t));
+      else if (e.kind === "patch" || e.kind === "radio" || e.kind === "alert") big(ctx, sx, e.y, () => drawPickup(ctx, e, sx, s.t));
       else if (e.kind === "mail") big(ctx, sx, e.y, () => drawMail(ctx, e, sx));
-      else big(ctx, sx, e.y, () => { DRAW[e.kind](ctx, e, sx, s.t); if (e.state === "netted") drawNetOver(ctx, e, sx, s.t); });
+      else big(ctx, sx, e.y, () => { DRAW[e.kind](ctx, e, sx, s.t); if (e.state === "netted") drawNetOver(ctx, e, sx, s.t); if (e.state === "hurt" && e.stun > 0.3 && e.t > 0.25) drawStun(ctx, e, sx, s.t); });
     }
     if (plan.ghost) {                                   // Hugo is behind the boss: let him show through
       ctx.save(); ctx.globalAlpha = 0.5;
-      big(ctx, s.player.x - cx, s.player.y, () => drawHugo(ctx, s.player, s.player.x - cx, s.t));
+      big(ctx, s.player.x - cx, s.player.y, () => drawFighter(ctx, s.player, s.player.x - cx, s.t));
       ctx.restore();
     }
+    for (const r of s.rays) drawRay(ctx, r, r.x - cx, s.t);
     for (const n of s.nets) big(ctx, n.x - cx, n.y, () => drawNet(ctx, n, n.x - cx, s.t));
     if (s.robin) big(ctx, s.robin.x - cx, s.robin.y, () => drawRobin(ctx, s.robin, s.robin.x - cx, s.t));
     for (const q of s.pops) lettering(ctx, q.msg, q.x - cx, q.y - q.t * 20, { size: 13, align: "center", fill: q.color, alpha: Math.min(1, 2 * (1.2 - q.t)) });
@@ -246,7 +275,7 @@ export function levelScene(game, level) {
     ctx.restore();
     if (s.player.rebootT > 0) lettering(ctx, "REBOOTING\u2026", s.player.x - cx, s.player.y - 100, { size: 11, align: "center", fill: "ice" });
     hud(ctx);
-    if (s.player.state === "halted") overlay(ctx, "SYSTEM HALTED", `CONTINUE?  ${Math.max(0, Math.ceil(CONTINUE_SECS - s.haltT))}`, touching() ? "Tap HIT to reboot Hugo" : "Press Enter or J to reboot Hugo", COLORS.warn, 84);
+    if (s.player.state === "halted") overlay(ctx, "SYSTEM HALTED", `CONTINUE?  ${Math.max(0, Math.ceil(CONTINUE_SECS - s.haltT))}`, touching() ? `Tap HIT to reboot ${F.name}` : `Press Enter or J to reboot ${F.name}`, COLORS.warn, 84);
     if (s.bossDone && s.clearT > 0.4) {
       overlay(ctx, "LEVEL 1 CLEAR", "The Dark Library is safe!", s.clearT > 1.5 ? `Next stop: bane (coming in a later build).  ${touching() ? "Tap HIT" : "Enter"} for the title` : "", COLORS.trim);
       const m = Math.floor(s.t / 60), sec = String(Math.floor(s.t % 60)).padStart(2, "0");
@@ -268,17 +297,18 @@ export function levelScene(game, level) {
     if (line3) plain(ctx, line3, VIEW_W / 2, 160, { size: 8, align: "center" });
   }
 
-  // Hugo's face in a ring (from his painted standing pose)
+  // the player's face in a ring (from his painted standing pose)
+  const FACE = { hugo: ["stance", 0.06, 0, 0.84], bruce: ["stance", 0.06, 0, 0.84], darknight: ["stand", 0.235, 0, 0.56] };
   function portrait(ctx, x, y, r, alpha = 1) {
     ctx.save(); ctx.globalAlpha *= alpha; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.strokeStyle = INK; ctx.lineWidth = Math.min(5, r * 0.6); ctx.stroke();
     const g = ctx.createRadialGradient(x, y - r * 0.4, 1, x, y, r); g.addColorStop(0, "#2a6fa8"); g.addColorStop(1, "#0a1c33");
     ctx.fillStyle = g; ctx.fill();
-    const h = SPRITES.hugo;
+    const key = s.player.dark > 0 ? "darknight" : s.player.who, h = SPRITES[key];
     if (h) {
-      const f = h.data.frames.stance, side = f.w * 0.84;
+      const [pose, ox, oy, sz] = FACE[key], f = h.data.frames[pose], side = f.w * sz;
       ctx.save(); ctx.clip(); ctx.imageSmoothingEnabled = true;
-      ctx.drawImage(h.img, f.x + f.w * 0.06, f.y, side, side, x - r, y - r * 0.92, r * 2, r * 2);
+      ctx.drawImage(h.img, f.x + f.w * ox, f.y + f.h * oy, side, side, x - r, y - r * 0.92, r * 2, r * 2);
       ctx.restore();
     }
     ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.strokeStyle = ICE; ctx.lineWidth = Math.min(1.6, r * 0.16); ctx.stroke();
@@ -288,17 +318,21 @@ export function levelScene(game, level) {
   function hud(ctx) {
     const p = s.player, touch = touching();
     portrait(ctx, 23, 23, 17);
-    const w = tag(ctx, "HUGO", 43, 4, { size: 8 });
+    const w = tag(ctx, F.name.toUpperCase(), 43, 4, { size: 8 });
     for (let i = 0; i < 3; i++) portrait(ctx, 43 + w + 13 + i * 14, 10, 5, i < p.lives ? 1 : 0.22);     // lives
     const low = p.hp < 30;
     meter(ctx, 42, 19, 104, 8.5, p.hp / p.maxHp, low ? ["#ff9aa2", "#e0263c"] : ["#a6ffd0", "#1fc77c"], "UPTIME");
     const full = p.meter >= 100;
-    meter(ctx, 40, 31, 84, 7, p.meter / 100, full ? ["#ffffff", "#8fe9ff"] : ["#8fe9ff", "#2a8fe0"], full ? null : "ICE");
-    if (full && Math.sin(s.t * 8) > -0.3) lettering(ctx, touch ? "ICE READY! TAP ICE" : "ICE READY! PRESS L", 45, 37.2, { size: 6.8, ink: 0.45, fill: "gold" });
+    meter(ctx, 40, 31, 84, 7, p.meter / 100, full ? ["#ffffff", F.bar[0]] : F.bar, full && !p.dark ? null : F.meter);
+    if (full && !p.dark && Math.sin(s.t * 8) > -0.3) lettering(ctx, `${F.ready} ${touch ? "TAP " + F.button : "PRESS L"}`, 45, 37.2, { size: 6.8, ink: 0.45, fill: "gold" });
     if (s.robin) {
       const rw = tag(ctx, "ROBIN", 8, 45, { size: 7, color: "#ff9d2e" });
       const left = s.robin.state === "help" ? 1 - s.robin.t / 12 : s.robin.state === "in" ? 1 : 0;
       meter(ctx, 8 + rw + 7, 47.5, 60, 5.5, left, ["#ffe08a", "#ffb703"]);
+    }
+    if (p.dark > 0) {
+      const rw = tag(ctx, "DARK NIGHT", 8, 45, { size: 7, color: "#ff4d3e", ink: "#ffffff" });
+      meter(ctx, 8 + rw + 7, 47.5, 60, 5.5, p.dark / DARK.time, ["#ffb09a", "#e0301e"]);
     }
     // level name + screens, clear of the pause and sound buttons when they're showing
     const R = VIEW_W - (touch ? 70 : 9);

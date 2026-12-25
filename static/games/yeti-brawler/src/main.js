@@ -8,13 +8,15 @@ import { loadArt, ART } from "./systems/art.js";
 import { loadSprites, SPRITES } from "./systems/sprites.js";
 import { titleScene } from "./scenes/title.js";
 import { introScene, loadIntro, INTRO } from "./scenes/intro.js";
+import { selectScene } from "./scenes/select.js";
+import { FIGHTERS } from "./entities/fighters.js";
 import { levelScene } from "./scenes/level.js";
 import { LEVEL1 } from "./levels/level1-usb-invasion.js";
 
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
 const input = new Input(window, document);     // any tap counts (the touch controls sit over the canvas)
-setupTouch(document, input);
+const touch = setupTouch(document, input);
 
 let storage = null; try { storage = window.localStorage; } catch { /* private mode: mute isn't remembered */ }
 const audio = new Sound(storage, () => new (window.AudioContext || window.webkitAudioContext)());
@@ -22,6 +24,8 @@ for (const ev of ["keydown", "pointerdown"]) window.addEventListener(ev, () => a
 
 const game = {
   scene: null,
+  who: "hugo",                  // who you play as (scenes/select.js)
+  point(p) { const r = canvas.getBoundingClientRect(); return { x: (p.x - r.left) * VIEW_W / r.width, y: (p.y - r.top) * VIEW_H / r.height }; },
   audio,
   sound: (n) => audio.play(n),
   music: (t) => audio.music(t),
@@ -29,7 +33,11 @@ const game = {
   art: ART,
   sprites: SPRITES,
   intro: INTRO,
-  go(name) { game.scene = name === "level" ? levelScene(game, LEVEL1) : name === "intro" ? introScene(game) : titleScene(game); },
+  go(name) {
+    document.body.dataset.scene = name;                                      // style.css hides the touch buttons on the select screen
+    touch.querySelector(".special").textContent = FIGHTERS[game.who].button;
+    game.scene = name === "select" ? selectScene(game) : name === "level" ? levelScene(game, LEVEL1) : name === "intro" ? introScene(game) : titleScene(game);
+  },
 };
 window.__yeti = game;          // handle for tests/smoke.html and for poking at things in devtools
 // the intro plays first on every visit (any tap or key skips it); ?nointro goes straight to the title (screenshots)

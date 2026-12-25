@@ -1,16 +1,19 @@
 // Painted fighter sprites (Nano pose sheets cut by tools/make_sprites.py). Hugo first; the code-drawn
 // fighters stay as the fallback until the pictures load.
+import { ATTACKS } from "./combat.js";
 import HUGO from "../../assets/sprites/hugo_data.js";
 import GRUB from "../../assets/sprites/grub_data.js";
 import SPAMBOT from "../../assets/sprites/spambot_data.js";
 import GLITCH from "../../assets/sprites/glitch_data.js";
 import BIGWORM from "../../assets/sprites/bigworm_data.js";
+import BRUCE from "../../assets/sprites/bruce_data.js";
+import DARKNIGHT from "../../assets/sprites/darknight_data.js";
 import ROBIN from "../../assets/sprites/robin_data.js";
 import ITEMS from "../../assets/sprites/items_data.js";
 import DRIVE_ART from "../../assets/sprites/drive_data.js";
 
-export const SPRITES = { ready: false, hugo: null, grub: null, spambot: null, glitch: null, bigworm: null, robin: null, items: null, drive: null };
-const SHEETS = { hugo: HUGO, grub: GRUB, spambot: SPAMBOT, glitch: GLITCH, bigworm: BIGWORM, robin: ROBIN, items: ITEMS, drive: DRIVE_ART };
+export const SPRITES = { ready: false, hugo: null, bruce: null, darknight: null, grub: null, spambot: null, glitch: null, bigworm: null, robin: null, items: null, drive: null };
+const SHEETS = { hugo: HUGO, bruce: BRUCE, darknight: DARKNIGHT, grub: GRUB, spambot: SPAMBOT, glitch: GLITCH, bigworm: BIGWORM, robin: ROBIN, items: ITEMS, drive: DRIVE_ART };
 
 export function loadSprites(base = new URL("../../assets/sprites/", import.meta.url).href) {
   return Promise.all(Object.entries(SHEETS).map(([name, data]) => new Promise((ok, bad) => {
@@ -85,12 +88,24 @@ export function robinFrame(r) {
   return Math.floor(r.t * 8) % 2 ? "down" : "up";
 }
 
-// which painted pose Hugo shows right now
+// Dark Night: lands with his hammer, hovers, flaps when he moves. Swing 1 comes from behind and through,
+// swing 2 carries on up from there, and in the air he slams down.
+export function darkFrame(p, total) {
+  if (p.state === "hurt") return "bump";
+  if (p.atk && p.atk.name.startsWith("hammer")) {
+    const wind = p.atk.t < ATTACKS[p.atk.name].startup;
+    return p.atk.name === "hammerAir" ? "slam" : p.atk.name === "hammer2" ? (wind ? "strike" : "uppercut") : wind ? "backswing" : "strike";
+  }
+  if (p.state === "walk" || p.state === "jump") return Math.floor(p.t * 9) % 2 ? "fly2" : "fly1";
+  return p.dark > total - 0.7 ? "stand" : "hover";
+}
+
+// which painted pose Hugo or Bruce shows right now (their sheets use the same names)
 export function hugoFrame(p) {
   if (p.state === "halted") return "sit";
   if (p.state === "hurt") return "crouch";
   if (p.atk) {
-    if (p.atk.name === "ice") return p.atk.thrown ? "jab2" : "windup";
+    if (p.atk.name === "ice" || p.atk.name === "ray") return p.atk.thrown ? "jab2" : "windup";
     if (HUGO.frames[p.atk.name]) return p.atk.name;
   }
   if (p.state === "jump" || p.z > 0) return "jump";
@@ -105,7 +120,7 @@ export function drawSprite(ctx, sheet, name, sx, foot, face = 1, kx = 1, ky = 1)
   const was = ctx.imageSmoothingEnabled;
   ctx.save(); ctx.imageSmoothingEnabled = true;
   ctx.translate(sx, foot); ctx.scale(face * kx, ky);
-  ctx.drawImage(sheet.img, f.x, f.y, f.w, f.h, -f.ax / u, -f.h / u, f.w / u, f.h / u);
+  ctx.drawImage(sheet.img, f.x, f.y, f.w, f.h, -f.ax / u, -(f.ay ?? f.h) / u, f.w / u, f.h / u);
   ctx.restore(); ctx.imageSmoothingEnabled = was;
   return true;
 }

@@ -4,6 +4,7 @@ body { overscroll-behavior: none; -webkit-user-select: none; user-select: none; 
 
 /* touch controls (src/touch.js) */
 #touch { position: fixed; inset: 0; pointer-events: none; z-index: 2; }
+body[data-scene="select"] #touch { display: none; }
 #touch[hidden], .stick-base[hidden] { display: none; }
 .stick-zone { position: absolute; left: 0; top: 12%; width: 48%; bottom: 0; pointer-events: auto; touch-action: none; }
 .stick-base { position: fixed; width: 26vmin; height: 26vmin; margin: -13vmin 0 0 -13vmin; border-radius: 50%;

@@ -12,7 +12,7 @@ export class Input {
     this.keys = new Set();          // held on the keyboard
     this.touch = new Set();         // held on the touch controls
     this.edge = new Set();
-    this.tap = false;
+    this.tap = false; this.tapAt = null;      // where the tap was, in page pixels
     win.addEventListener("keydown", (e) => {
       const a = KEYS[e.code];
       if (!a) return;
@@ -22,7 +22,7 @@ export class Input {
     });
     win.addEventListener("keyup", (e) => { const a = KEYS[e.code]; if (a) { e.preventDefault(); this.keys.delete(a); } });
     win.addEventListener("blur", () => { this.keys.clear(); this.touch.clear(); });
-    surface.addEventListener("pointerdown", (e) => { e.preventDefault && e.preventDefault(); this.tap = true; });
+    surface.addEventListener("pointerdown", (e) => { e.preventDefault && e.preventDefault(); this.tap = true; this.tapAt = { x: e.clientX, y: e.clientY }; });
   }
   // touch controls call this: on = finger down on the action, off = lifted
   virtual(a, on) {
@@ -32,5 +32,5 @@ export class Input {
   down(a) { return this.keys.has(a) || this.touch.has(a); }
   pressed(a) { return this.edge.has(a); }
   tapped() { return this.tap; }
-  endStep() { this.edge.clear(); this.tap = false; }
+  endStep() { this.edge.clear(); this.tap = false; this.tapAt = null; }
 }

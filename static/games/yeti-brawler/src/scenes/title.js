@@ -13,7 +13,7 @@ export function titleScene(game) {
     update(dt, input) {
       t += dt;
       game.music?.("title");
-      if (input.tapped() || input.pressed("pause") || input.pressed("attack")) { game.sound?.("start"); game.go("level"); }
+      if (input.tapped() || input.pressed("pause") || input.pressed("attack")) { game.sound?.("start"); game.go("select"); }
     },
     draw(ctx) {
       drawLibrary(ctx, 1300 + Math.sin(t * 0.04 - 1.57) * 1300, t);     // slow drift along the library and back
@@ -29,8 +29,8 @@ export function titleScene(game) {
       // controls card
       const touch = globalThis.document?.body.classList.contains("touching");
       const rows = touch
-        ? [["MOVE", "Thumb stick (left side)"], ["ATTACK", "HIT"], ["JUMP", "JUMP"], ["ICE BLOCK", "ICE when the bar is full"], ["PAUSE", "II (top right)"]]
-        : [["MOVE", "Arrows or WASD"], ["ATTACK", "J"], ["JUMP", "K or Space"], ["ICE BLOCK", "L when the ICE bar is full"], ["PAUSE", "Esc or Enter"]];
+        ? [["MOVE", "Thumb stick (left side)"], ["ATTACK", "HIT"], ["JUMP", "JUMP"], ["POWER", "ICE or RAY when the bar is full"], ["PAUSE", "II (top right)"]]
+        : [["MOVE", "Arrows or WASD"], ["ATTACK", "J"], ["JUMP", "K or Space"], ["POWER", "L when the bar under UPTIME is full"], ["PAUSE", "Esc or Enter"]];
       panel(ctx, 196, 134, 262, 78);
       tag(ctx, "LEVEL 1: THE USB INVASION", 208, 127, { size: 8.5 });
       rows.forEach(([k, v], i) => {

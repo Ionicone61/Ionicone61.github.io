@@ -1,6 +1,7 @@
 // Ice blocks, pickups, Robin and his net, in the comic style (dark ink outlines, glow accents).
 import { shadow } from "./draw.js";
 import { ICE } from "./ice.js";
+import { RAY } from "./ray.js";
 import { SPRITES, drawSprite, drawItem, robinFrame } from "./sprites.js";
 
 const INK = "#0b1220";
@@ -38,7 +39,11 @@ export function drawIceCharge(ctx, p, sx, k) {
 export function drawPickup(ctx, k, sx, time) {
   const bob = Math.sin(time * 3 + k.id) * 2, y = k.y - 10 + bob;
   shadow(ctx, sx, k.y, 6, 8);
-  ctx.shadowColor = k.kind === "patch" ? "#5fffb0" : "#ffb703"; ctx.shadowBlur = 8;
+  ctx.shadowColor = k.kind === "patch" ? "#5fffb0" : k.kind === "alert" ? "#ff4a3a" : "#ffb703"; ctx.shadowBlur = 8;
+  if (k.kind === "alert") {                         // Dark Night's hammer, glowing red
+    if (!drawItem(ctx, "hammer", sx, y - 3, 17, 26, 0.35)) { ctx.fillStyle = "#c9382c"; ctx.fillRect(sx - 7, y, 14, 9); ctx.fillStyle = "#5a4a3a"; ctx.fillRect(sx - 1.5, y - 14, 3, 14); }
+    ctx.shadowBlur = 0; return;
+  }
   if (SPRITES.items) {
     if (k.kind === "patch") drawItem(ctx, "patch", sx, y, 18, 18.5);
     else drawItem(ctx, "radio", sx, y - 3, 15, 26);
@@ -112,4 +117,53 @@ export function drawNetOver(ctx, e, sx, time) {
   const r = Math.max(e.w, e.h) * 0.55, y = e.y - e.h * 0.45 + Math.sin(time * 18) * 0.8;
   mesh(ctx, sx + Math.sin(time * 14) * 1, y, r, 0.9);
   ctx.fillStyle = "rgba(230,210,160,0.9)"; ctx.fillRect(sx - 2, y - r - 3, 4, 4);
+}
+
+// one lightning bolt from (x0,y0) to (x1,y1). seed changes its shape; size 1 = normal
+export function drawBolt(ctx, x0, y0, x1, y1, wild, seed, size = 1) {
+  const n = Math.max(4, Math.round(Math.hypot(x1 - x0, y1 - y0) / 14)), pts = [];
+  const nx = -(y1 - y0), ny = x1 - x0, d = Math.hypot(nx, ny) || 1;
+  for (let i = 0; i <= n; i++) {
+    const k = i / n, r = Math.sin(seed * 12.9898 + i * 78.233) * 43758.5453, j = i === 0 || i === n ? 0 : ((r - Math.floor(r)) * 2 - 1) * wild;
+    pts.push([x0 + (x1 - x0) * k + (nx / d) * j, y0 + (y1 - y0) * k + (ny / d) * j]);
+  }
+  ctx.save(); ctx.lineJoin = "round"; ctx.lineCap = "round";
+  for (const [w, c] of [[9, "rgba(110,80,255,0.3)"], [4.5, "rgba(120,190,255,0.75)"], [1.8, "#ffffff"]]) {
+    ctx.strokeStyle = c; ctx.lineWidth = w * size; ctx.beginPath(); pts.forEach(([x, y]) => ctx.lineTo(x, y)); ctx.stroke();
+  }
+  ctx.restore();
+}
+// Bruce's ray across the lane (world pixels, not fighter-scaled)
+export function drawRay(ctx, r, sx, time) {
+  const f = r.face, x0 = sx + f * 48, x1 = sx + f * RAY.len, y = r.y - 50, fade = 1 - r.t / RAY.life, seed = Math.floor(time * 24);
+  ctx.save(); ctx.globalAlpha = Math.min(1, fade * 2.2);
+  const g = ctx.createLinearGradient(0, r.y - 8, 0, r.y + 8);                                  // light on the floor under it
+  g.addColorStop(0, "rgba(130,150,255,0)"); g.addColorStop(0.5, "rgba(130,150,255,0.35)"); g.addColorStop(1, "rgba(130,150,255,0)");
+  ctx.fillStyle = g; ctx.fillRect(Math.min(x0, x1), r.y - 8, Math.abs(x1 - x0), 16);
+  const size = r.big ? 1.7 : 1.1;
+  drawBolt(ctx, x0, y, x1, y + 8, r.big ? 15 : 9, seed, size);
+  drawBolt(ctx, x0, y, x1 - f * 40, y + 20, r.big ? 20 : 13, seed + 7, size * 0.45);
+  if (r.big) drawBolt(ctx, x0, y, x1 - f * 20, y - 14, 20, seed + 13, 0.6);
+  for (const [x, rad] of [[x0, 15], [x1, 11]]) {
+    const h = ctx.createRadialGradient(x, y, 1, x, y, rad * size); h.addColorStop(0, "rgba(255,255,255,0.95)"); h.addColorStop(0.4, "rgba(140,190,255,0.6)"); h.addColorStop(1, "rgba(110,80,255,0)");
+    ctx.fillStyle = h; ctx.fillRect(x - 30, y - 30, 60, 60);
+  }
+  ctx.restore();
+}
+// sparks gathering in his raised fist during the wind-up
+export function drawRayCharge(ctx, p, sx, k, time) {
+  const x = sx - p.face * 13, y = p.y - p.z - 44, s = Math.floor(time * 24);
+  const h = ctx.createRadialGradient(x, y, 1, x, y, 6 + 10 * k); h.addColorStop(0, "rgba(255,255,255,0.95)"); h.addColorStop(1, "rgba(110,80,255,0)");
+  ctx.fillStyle = h; ctx.fillRect(x - 18, y - 18, 36, 36);
+  for (let i = 0; i < 4; i++) { const a = i * 1.57 + s, r = 8 + 9 * k; drawBolt(ctx, x, y, x + Math.cos(a) * r, y + Math.sin(a) * r, 3, s + i, 0.35); }
+}
+// dizzy stars over a stunned enemy
+export function drawStun(ctx, e, sx, time) {
+  const y = e.y - e.z - ({ grub: 19, glitch: 36, spambot: 50 }[e.kind] || 40);      // just over each one's head
+  ctx.fillStyle = "#ffd84a"; ctx.strokeStyle = INK; ctx.lineWidth = 0.8;
+  for (let i = 0; i < 3; i++) {
+    const a = time * 6 + i * 2.09, x = sx + Math.cos(a) * 11, yy = y + Math.sin(a) * 3.5; ctx.beginPath();
+    for (let j = 0; j < 10; j++) { const r = j % 2 ? 1.3 : 3, b = j * 0.628 - 1.57; ctx.lineTo(x + Math.cos(b) * r, yy + Math.sin(b) * r); }
+    ctx.closePath(); ctx.stroke(); ctx.fill();
+  }
 }

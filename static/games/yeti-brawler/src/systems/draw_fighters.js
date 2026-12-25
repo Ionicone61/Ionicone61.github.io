@@ -1,8 +1,9 @@
 // Comic-look fighters and effects, drawn in code (smooth cartoon with a dark ink outline, like the comic pages).
 // Hugo: white fluffy fur, glowing cyan horns, blue nose, pink cheeks. Worm grub: dark segments, red glow, USB-plug head.
-import { SPRITES, hugoFrame, grubFrame, spambotFrame, glitchFrame, drawSprite, drawItem, drawFrozen } from "./sprites.js";
-import { ATTACKS, attackPhase, FREEZE_TIME, DELETE_TIME } from "./combat.js";
-import { shadow } from "./draw.js";
+import { SPRITES, hugoFrame, darkFrame, grubFrame, spambotFrame, glitchFrame, drawSprite, drawItem, drawFrozen } from "./sprites.js";
+import { DARK } from "../entities/fighters.js";
+import { ATTACKS, attackPhase, isSpecial, FREEZE_TIME, DELETE_TIME } from "./combat.js";
+import { shadow, drawBruce } from "./draw.js";
 
 const INK = "#0b1220";
 const ICE = "rgba(150,225,255,";
@@ -46,6 +47,34 @@ function reachK(p) {
   return 0;
 }
 
+// whoever is playing: Hugo, Bruce, or Bruce as Dark Night
+export function drawFighter(ctx, p, sx, time, pose) {
+  if (p.dark > 0 && SPRITES.darknight) return drawDarkNight(ctx, p, sx, time, pose);
+  if (p.who === "bruce" && !SPRITES.ready) return drawBruce(ctx, p, sx, time);
+  drawHugo(ctx, p, sx, time, pose);
+}
+
+function drawDarkNight(ctx, p, sx, time, pose) {
+  const name = pose === "cheer" ? "victory" : darkFrame(p, DARK.time), hover = name === "stand" || name === "victory" ? 0 : 5 + Math.sin(time * 5) * 1.5, foot = p.y - p.z - hover;
+  shadow(ctx, sx, p.y, p.z + hover, 16);
+  const g = ctx.createRadialGradient(sx, foot - 22, 4, sx, foot - 22, 36);               // his red glow; it flickers when time is nearly up
+  g.addColorStop(0, `rgba(255,70,50,${p.dark < 2.5 && Math.floor(time * 8) % 2 ? 0.08 : 0.32})`); g.addColorStop(1, "rgba(255,70,50,0)");
+  ctx.fillStyle = g; ctx.fillRect(sx - 36, foot - 58, 72, 72);
+  if (p.state === "hurt" && Math.floor(p.t * 20) % 2) ctx.globalAlpha = 0.55;
+  const dip = name === "fly1" ? 1.2 : name === "fly2" ? -1.2 : 0;                        // each downstroke lifts him
+  drawSprite(ctx, SPRITES.darknight, name, sx + (p.atk ? 4 * p.face : 0), foot + dip, p.face);
+  ctx.globalAlpha = 1;
+  const a = p.atk && ATTACKS[p.atk.name];
+  if (a && attackPhase(a, p.atk.t) === "active" && p.atk.name.startsWith("hammer")) {     // the swing: a hot arc from behind to in front (swing 2 rises instead)
+    const k = Math.min(1, (p.atk.t - a.startup) / Math.min(a.active, 0.14)), up = p.atk.name === "hammer2", from = up ? 1.1 : -2.7, to = from + (up ? -2.7 : 3.3) * k;
+    ctx.save(); ctx.translate(sx, foot - 22); ctx.scale(p.face, 0.8); ctx.lineCap = "round";
+    for (const [w, c] of [[9, "rgba(255,70,40,0.35)"], [4.5, "rgba(255,150,70,0.7)"], [1.8, "rgba(255,244,214,0.95)"]]) {
+      ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(0, 0, 38, up ? Math.min(from, to + 1.7) : Math.max(from, to - 1.7), to, up); ctx.stroke();
+    }
+    ctx.restore();
+  }
+}
+
 export function drawHugo(ctx, p, sx, time, pose) {
   if (p.invulnT > 0 && p.state !== "hurt" && Math.floor(time * 14) % 2) return;     // safe-moment blink
   shadow(ctx, sx, p.y, p.z, 16);
@@ -53,9 +82,9 @@ export function drawHugo(ctx, p, sx, time, pose) {
     let kx = 1, ky = 1 + Math.sin(time * 2.2) * 0.012;                                  // breathing
     if (p.state === "jump") { const s = Math.max(-1, Math.min(1, p.vz / 235)); ky = 1 + 0.08 * s; kx = 1 - 0.05 * s; }
     if (p.landT > 0) { const k = p.landT / 0.12; ky = 1 - 0.14 * k; kx = 1 + 0.1 * k; }
-    const lean = p.atk && p.atk.name !== "ice" ? 2 * p.face : 0;                        // step into punches
+    const lean = p.atk && !isSpecial(p.atk.name) ? 2 * p.face : 0;                        // step into punches
     if (p.state === "hurt" && Math.floor(p.t * 20) % 2) ctx.globalAlpha = 0.55;
-    drawSprite(ctx, SPRITES.hugo, pose || hugoFrame(p), sx + lean, p.y - p.z, p.face, kx, ky);
+    drawSprite(ctx, SPRITES[p.who] || SPRITES.hugo, pose || hugoFrame(p), sx + lean, p.y - p.z, p.face, kx, ky);
     ctx.globalAlpha = 1;
     return;
   }
