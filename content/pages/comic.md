@@ -6,7 +6,7 @@ The yetis started as a joke and turned into the way I explain my homelab. **Hugo
 
 **Why a comic?** It's for younger readers. A phone or a laptop can do a lot more than social media: you can build things, learn how they work, and use them to help the people around you. If a few yetis get someone curious enough to try Linux, set up a Raspberry Pi or ask "how does that work?", the comic has done its job. That's the same reason this whole site exists: helping others get started.
 
-The art is made with AI image tools from my own character designs, then checked by hand so the characters stay consistent.
+The art is made with Nano Banana, Google's AI image tool in Gemini, from my own character designs, then checked by hand so the characters stay consistent.
 
 ## Issue #1: From a spark to a team
 How Hugo, ICE BOX, Bruce and Dark Night came to be, and the day a USB worm showed up.
