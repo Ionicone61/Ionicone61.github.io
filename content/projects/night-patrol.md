@@ -29,7 +29,7 @@ Each level is a little harder than the one before. Finish level 1 and level 2 op
 - **Real homelab trouble.** Worm grubs with USB-plug heads, spam bots that throw junk mail, glitches that blink around, and a failing hard drive that clicks three times before it sends a bad-sector wave down the floor. In level 2, phish dangle a shiny prize to pull you in, and the floor tiles heat up because the chip runs hot.
 
 ## How it's built
-Plain JavaScript and the browser's canvas. There's no game engine, no downloads and no tracking: the page can't even make network requests. The sound effects and music are played by code. The characters and backgrounds are painted pictures: I made them with Nano Banana, Google's AI image tool in Gemini, using the Yeti Team's own characters as the guide, and a small script cuts them into game pieces. The look follows the comic and the classic arcade brawlers I grew up with, but everything in it is original.
+Plain JavaScript and the browser's canvas. There's no game engine, no downloads and no tracking: the page can't even make network requests. The sound effects and music are played by code. The characters and backgrounds are painted pictures: I made them with Nano Banana, Google's AI image tool in Gemini, using the Yeti Team's own characters as the guide, and a small script cuts them into game pieces. The intro movie was animated from those pictures with Google Flow, Google's AI video tool. The look follows the comic and the classic arcade brawlers I grew up with, but everything in it is original.
 
 It was built with Claude Code from my design notes. Every milestone has automated tests, including a robot player that plays the whole level and beats the boss before anything gets saved.
 
