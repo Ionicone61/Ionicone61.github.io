@@ -1,0 +1,2 @@
+// made by tools/make_sprites.py from the Nano pose sheets: do not edit by hand
+export default {"unit": 6.0, "frames": {"bite": {"x": 0, "y": 0, "w": 221, "h": 112, "ax": 122.4}, "rear": {"x": 223, "y": 0, "w": 156, "h": 163, "ax": 82.9}, "crawl1": {"x": 381, "y": 0, "w": 189, "h": 110, "ax": 92.8}, "crawl2": {"x": 572, "y": 0, "w": 212, "h": 66, "ax": 115.9}, "low": {"x": 786, "y": 0, "w": 213, "h": 84, "ax": 114.5}, "reartall": {"x": 1001, "y": 0, "w": 155, "h": 163, "ax": 82.5}, "lunge": {"x": 1158, "y": 0, "w": 221, "h": 112, "ax": 122.3}}};

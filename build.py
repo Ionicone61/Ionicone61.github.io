@@ -284,9 +284,19 @@ def write(rel, text):
     open(p, "w", encoding="utf-8").write(text)
 
 
+# Game folders (static/games/<name>/) hold dev-only files next to the game: notes, tests, a local server.
+# They stay in the repo but are never published.
+GAME_DEV_ONLY = {"CLAUDE.md", "tests", "docs", "tools", "serve.py", "__pycache__"}
+
+
+def _skip_dev(folder, names):
+    rel = os.path.relpath(folder, STATIC).replace(os.sep, "/")
+    return [n for n in names if n in GAME_DEV_ONLY] if rel.startswith("games/") and rel.count("/") == 1 else []
+
+
 def build():
     shutil.rmtree(OUT, ignore_errors=True)
-    shutil.copytree(STATIC, OUT)
+    shutil.copytree(STATIC, OUT, ignore=_skip_dev)
     if PRIVATE and os.path.isdir(os.path.join(PRIVATE, "img")):
         shutil.copytree(os.path.join(PRIVATE, "img"), os.path.join(OUT, "img"), dirs_exist_ok=True)
     pages = {p["slug"]: p for p in load("pages")}

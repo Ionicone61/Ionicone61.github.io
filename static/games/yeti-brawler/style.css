@@ -1,0 +1,26 @@
+html, body { margin: 0; height: 100%; background: #04070c; overflow: hidden; }
+body { overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+#game { position: absolute; display: block; touch-action: none; image-rendering: pixelated; image-rendering: crisp-edges; }
+
+/* touch controls (src/touch.js) */
+#touch { position: fixed; inset: 0; pointer-events: none; z-index: 2; }
+#touch[hidden], .stick-base[hidden] { display: none; }
+.stick-zone { position: absolute; left: 0; top: 12%; width: 48%; bottom: 0; pointer-events: auto; touch-action: none; }
+.stick-base { position: fixed; width: 26vmin; height: 26vmin; margin: -13vmin 0 0 -13vmin; border-radius: 50%;
+  border: 2px solid rgba(54, 216, 255, 0.55); background: rgba(10, 20, 38, 0.35); }
+.stick-knob { position: absolute; left: 50%; top: 50%; width: 11vmin; height: 11vmin; border-radius: 50%;
+  transform: translate(-50%, -50%); background: rgba(54, 216, 255, 0.55); box-shadow: 0 0 10px rgba(54, 216, 255, 0.6); }
+.tbtn { position: absolute; display: flex; align-items: center; justify-content: center; pointer-events: auto; touch-action: none;
+  border-radius: 50%; font: bold 3.4vmin "Trebuchet MS", "Segoe UI", Roboto, "Noto Sans", system-ui, sans-serif; color: #d6eef7; border: 2px solid rgba(54, 216, 255, 0.6);
+  background: rgba(10, 20, 38, 0.45); }
+.tbtn.on { background: rgba(54, 216, 255, 0.55); color: #04070c; }
+.tbtn.attack { width: 20vmin; height: 20vmin; right: 15vmin; bottom: 5vmin; }
+.tbtn.jump { width: 15vmin; height: 15vmin; right: 2vmin; bottom: 23vmin; }
+.tbtn.special { width: 13vmin; height: 13vmin; right: 31vmin; bottom: 25vmin; border-color: rgba(191, 244, 255, 0.8); }
+.tbtn.pause { width: 9vmin; height: 9vmin; right: 2vmin; top: 2vmin; font-size: 2.6vmin; }
+.tbtn.mute { width: 9vmin; height: 9vmin; right: 13vmin; top: 2vmin; font-size: 2.2vmin; }
+#rotate { display: none; }
+@media (orientation: portrait) {
+  body.touching #rotate { display: flex; position: fixed; inset: auto 0 6vh 0; justify-content: center; z-index: 3;
+    font: bold 4.5vmin "Trebuchet MS", "Segoe UI", Roboto, "Noto Sans", system-ui, sans-serif; color: #36d8ff; pointer-events: none; }
+}
